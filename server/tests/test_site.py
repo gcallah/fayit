@@ -63,3 +63,12 @@ def test_unknown_page_404(client):
 
 def test_api_docs_moved(client):
     assert client.get('/api/').status_code == HTTPStatus.OK
+
+
+def test_crests_shown_and_served(client):
+    page = client.get('/').text
+    for name in ('university-of-jos', 'st-albert-institute',
+                 'veritas-university'):
+        path = f'/static/images/{name}.png'
+        assert path in page
+        assert client.get(path).status_code == HTTPStatus.OK

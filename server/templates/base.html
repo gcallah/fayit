@@ -7,6 +7,11 @@
 <link rel="stylesheet" href="{{ url_for('site.static', filename='style.css') }}">
 </head>
 <body>
+<div class="crest-band">
+  <img class="crest side" src="{{ url_for('site.static', filename='images/university-of-jos.png') }}" alt="University of Jos crest">
+  <img class="crest centre" src="{{ url_for('site.static', filename='images/st-albert-institute.png') }}" alt="Seal of the St. Albert Institute, Fayit, Fadan-Kagoma">
+  <img class="crest side" src="{{ url_for('site.static', filename='images/veritas-university.png') }}" alt="Veritas University Abuja crest">
+</div>
 <header class="masthead">
   <a class="journal-name" href="{{ url_for('site.page') }}">{{ journal_name }}</a>
   <p class="tagline">{{ tagline }}</p>

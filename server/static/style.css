@@ -39,6 +39,27 @@ body {
 a { color: var(--accent); }
 a:hover { color: var(--accent-warm); }
 
+/* The three crests from the top of the poster, on its pale sky. */
+.crest-band {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--gap);
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: 0.75rem var(--gap) 0.25rem;
+}
+body > .crest-band {
+    max-width: none;
+    padding-left: max(var(--gap), calc((100% - 60rem) / 2));
+    padding-right: max(var(--gap), calc((100% - 60rem) / 2));
+    background: radial-gradient(ellipse at 50% 0%, #fffbe8 0%,
+        var(--sky) 60%);
+}
+.crest { display: block; height: auto; }
+.crest.side { width: clamp(4.5rem, 14vw, 8.5rem); }
+.crest.centre { width: clamp(7rem, 22vw, 13rem); }
+
 header.masthead {
     text-align: center;
     padding: calc(var(--gap) * 2.5) var(--gap) calc(var(--gap) * 1.25);
