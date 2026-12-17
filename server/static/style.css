@@ -229,7 +229,7 @@ form.login button:hover { background: var(--royal); }
 .pipeline-scroll { overflow-x: auto; margin: 1rem 0; }
 .prose table.pipeline {
     width: 100%;
-    min-width: 52rem;
+    min-width: 56rem;
     margin: 0;
     table-layout: fixed;
     border-collapse: separate;
@@ -245,20 +245,22 @@ form.login button:hover { background: var(--royal); }
 }
 .prose .pipeline thead th {
     font-weight: 600;
-    font-size: 0.75rem;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
+    font-size: 0.8rem;
+    line-height: 1.25;
     color: var(--ink-soft);
     border-bottom: 2px solid var(--navy);
-    width: 8.5%;
+    width: 9.25%;
+    padding: 0.5rem 0.3rem;
+    vertical-align: bottom;
+    hyphens: auto;
 }
 .prose .pipeline th.paper {
     text-align: left;
-    width: 32%;
+    width: 26%;
     padding-right: 1rem;
     font: 1rem var(--serif);
 }
-.prose .pipeline thead th.paper { font: 600 0.75rem var(--sans); }
+.prose .pipeline thead th.paper { font: 600 0.8rem var(--sans); }
 .pipeline .by {
     display: block;
     font: italic 0.85rem var(--serif);
