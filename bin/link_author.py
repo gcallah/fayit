@@ -17,6 +17,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [REPO, os.path.join(REPO, 'journal')]
 
 import server  # noqa: E402,F401  (Fayit's settings first)
+from site_reload import reload_site  # noqa: E402
 from backendcore.common.constants import EMAIL  # noqa: E402
 import manuscripts.core.query as mqry  # noqa: E402
 from manuscripts.core.fields import AUTHORS, TITLE  # noqa: E402
@@ -55,4 +56,5 @@ def link(name, email):
 if __name__ == '__main__':
     if len(sys.argv) != 3:
         sys.exit(__doc__)
-    link(sys.argv[1], sys.argv[2])
+    if link(sys.argv[1], sys.argv[2]):
+        reload_site()

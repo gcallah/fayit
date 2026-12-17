@@ -21,6 +21,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [REPO, os.path.join(REPO, 'journal')]
 
 import server  # noqa: E402,F401  (Fayit's settings first)
+from site_reload import reload_site  # noqa: E402
 from backendcore.common.hashing import hash_str_and_salt  # noqa: E402
 import backendcore.security.utils as sutils  # noqa: E402
 import backendcore.users.query as usr  # noqa: E402
@@ -76,6 +77,7 @@ def main():
         set_login(email, first, last, password, args.reset)
     if args.role:
         set_roles(email, args.name, args.role)
+    reload_site()
 
 
 if __name__ == '__main__':
