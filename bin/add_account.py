@@ -2,14 +2,16 @@
 """
 Give someone a login, and their roles on the journal.
 
-    bin/add_account.py email "First Last" --role ED [--role RE ...]
+    bin/add_account.py email "First Last" --role DE [--role RE ...]
+        [--drop-role ED] [--no-login] [--reset]
 
 Asks for the password (twice) without echoing it; --reset changes the
-password of an existing login; --no-login only sets the roles. A person
-may hold several roles (e.g. Editor and Author), and roles are only
-ever added. Roles are the journal's codes: ED editor,
-AU author, RE referee (masthead roles such as ED also put the person on
-the public Masthead page). People already on the journal's records, for
+password of an existing login; --no-login only changes roles. A person
+may hold several roles (e.g. Deputy Editor and Author): --role adds one,
+--drop-role takes one away. Roles are the journal's codes: ED editor,
+ME managing editor, DE deputy editor, AU author, RE referee (masthead
+roles such as ED also put the person on the public Masthead page).
+People already on the journal's records, for
 instance as a manuscript's author, keep their record and gain the roles.
 """
 import argparse
@@ -60,11 +62,23 @@ def set_roles(email, name, roles):
     print(f'{name}: {", ".join(rls.get_descr(r) for r in roles)}')
 
 
+def drop_roles(email, name, roles):
+    person = pqry.fetch_by_email(email)
+    if not person:
+        print(f"{email} is not on the journal's records.")
+        return
+    for role in roles:
+        pqry.remove_role(person, role)
+    print(f'{name}: no longer {", ".join(rls.get_descr(r) for r in roles)}')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     parser.add_argument('email')
     parser.add_argument('name')
     parser.add_argument('--role', action='append', default=[],
+                        choices=rls.VALID_ROLES)
+    parser.add_argument('--drop-role', action='append', default=[],
                         choices=rls.VALID_ROLES)
     parser.add_argument('--reset', action='store_true')
     parser.add_argument('--no-login', action='store_true')
@@ -77,6 +91,8 @@ def main():
         set_login(email, first, last, password, args.reset)
     if args.role:
         set_roles(email, args.name, args.role)
+    if args.drop_role:
+        drop_roles(email, args.name, args.drop_role)
     reload_site()
 
 
