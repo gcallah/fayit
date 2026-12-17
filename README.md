@@ -70,8 +70,9 @@ The site is hosted at https://fayit.pythonanywhere.com (Python 3.13).
 script resets `~/fayit` to `origin/main`, installs the requirements into
 `~/.virtualenvs/fayit`, loads `content/pages/`, and installs
 `deploy/pythonanywhere_wsgi.py` as the site's WSGI file, which reloads it.
-Set the account password in `FAYIT_PA_PWD` first (or install an SSH key);
-never commit it.
+It logs in with the key `~/.ssh/pythonanywhere_fayit`, whose public half
+must be in `~/.ssh/authorized_keys` on the account. Failing that, set the
+account password in `FAYIT_PA_PWD` for the run; never commit it.
 
 ## Tests
 
