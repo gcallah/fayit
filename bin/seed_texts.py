@@ -8,7 +8,7 @@ Texts edited through the API since the last seed are overwritten, so
 edit the files here, or edit through the API, but not both.
 
 Run with `make seed`. It writes to the SQLite database server/config.py
-names (data/sql.db unless SQLITE_LOC says otherwise).
+names (data/sql.db unless FAYIT_SQLITE_LOC says otherwise).
 """
 import os
 import sys

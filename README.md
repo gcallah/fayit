@@ -45,8 +45,11 @@ replace them later; it would use the same API.
 
 The journal's data lives in SQLite, in the single file `data/sql.db`, so
 there is no database server to run. The defaults are set in
-`server/config.py` before anything else loads. Override them in the
-environment or in a `.env` file (see `.env.example`):
+`server/config.py` before anything else loads. They replace any
+`JOURNAL_CODE`, `DATABASE`, etc. left in your shell by another project
+(otherwise you would see that journal's data). To override one on
+purpose, set it with a `FAYIT_` prefix (e.g. `FAYIT_SQLITE_LOC`), in the
+environment or in `.env`:
 
 | Variable       | Default        | Meaning                                             |
 |----------------|----------------|-----------------------------------------------------|

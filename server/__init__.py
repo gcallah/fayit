@@ -1,3 +1,3 @@
-from server.config import apply_defaults
+from server.config import apply_settings
 
-apply_defaults()
+apply_settings()

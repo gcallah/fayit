@@ -13,8 +13,8 @@ set -a
 [ -f .env ] && . ./.env
 set +a
 
-# JOURNAL_CODE, DATABASE (sqlite), SQLITE_LOC and PROJ_DIR default in
-# server/config.py.
+# JOURNAL_CODE, DATABASE (sqlite), SQLITE_LOC and PROJ_DIR are set by
+# server/config.py, whatever the shell has (FAYIT_<name> overrides).
 export PYTHONPATH="$ROOT:$ROOT/journal${PYTHONPATH:+:$PYTHONPATH}"
 export FLASK_ENV=development DEBUG=1
 HOST="${HOST:-127.0.0.1}"
