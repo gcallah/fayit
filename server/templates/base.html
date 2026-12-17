@@ -29,7 +29,7 @@
   <a href="{{ url_for('members.login') }}"{% if slug == 'login' %} aria-current="page"{% endif %}>Log in</a>
   {% endif %}
 </nav>
-<main>
+<main{% if wide %} class="wide"{% endif %}>
 {% block content %}{% endblock %}
 </main>
 <footer>

@@ -1,6 +1,7 @@
 """
 Logging in, and who may see which manuscripts.
 """
+import re
 from http import HTTPStatus
 from unittest.mock import patch
 
@@ -20,11 +21,17 @@ NOBODY = {'_id': 'no1', 'name': 'No Body', 'email': 'no@x.org',
 MANUS = {
     'm1': {'title': 'By Au', 'authors': [{'name': 'Au Thor',
                                          'email': 'AU@x.org'}],
-           'referees': {'re1': {}}, 'state': 'referee_review',
+           'referees': {'re1': {}}, 'state': 'referee-review',
            'text': 'Hello <script>alert(1)</script> *there*'},
     'm2': {'title': 'Someone else', 'authors': [{'name': 'X',
                                                 'email': 'x@x.org'}],
            'referees': {}, 'state': 'submitted', 'text': ''},
+    'm3': {'title': 'Turned down', 'authors': [{'name': 'Y',
+                                               'email': 'y@x.org'}],
+           'referees': {}, 'state': 'rejected', 'text': '',
+           'history': {'2026-01-01': {'new_state': 'submitted'},
+                       '2026-01-02': {'new_state': 'referee-review'},
+                       '2026-01-03': {'new_state': 'rejected'}}},
 }
 PEOPLE = {p['email']: p for p in (ED_P, AU_P, RE_P, NOBODY)}
 
@@ -71,6 +78,26 @@ def test_editor_list(client):
     page = client.get('/manuscripts').text
     assert 'By Au' in page and 'Someone else' in page
     assert 'Log out' in page
+
+
+def row_cells(page, title):
+    """The classes of the pipeline cells in the row for this title."""
+    row = page.split(f'>{title}</a>')[1].split('</tr>')[0]
+    return re.findall(r'<td class="([^"]*)"', row)
+
+
+def test_editor_sees_how_far_each_paper_has_got(client):
+    log_in(client, 'ed@x.org')
+    page = client.get('/manuscripts').text
+    heads = re.findall(r'<th scope="col"[^>]*>([^<]*)</th>', page)
+    assert heads == ['Paper', 'Submitted', 'Referee review',
+                     'Author revisions', 'Editor review', 'Copy editing',
+                     'Author review', 'Formatting', 'Published']
+    assert row_cells(page, 'Someone else') == ['current'] + ['ahead'] * 7
+    assert row_cells(page, 'By Au') == ['done', 'current'] + ['ahead'] * 6
+    assert row_cells(page, 'Turned down') \
+        == ['done', 'current rejected'] + ['ahead'] * 6
+    assert '>Rejected<' in page
 
 
 def test_author_list(client):

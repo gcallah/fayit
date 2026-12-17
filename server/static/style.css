@@ -21,6 +21,7 @@
         serif;
     --sans: "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif;
     --text-width: 42rem;
+    --wide-width: 72rem;      /* the manuscripts table */
     --gap: 1.5rem;
 }
 
@@ -103,6 +104,7 @@ nav a[aria-current="page"] {
     border-bottom: 2px solid var(--gold);
 }
 
+main.wide { max-width: var(--wide-width); }
 main {
     flex: 1;
     width: 100%;
@@ -223,8 +225,123 @@ form.login button {
 form.login button:hover { background: var(--royal); }
 .error { color: var(--red); font-weight: 600; }
 
-table.manus { width: 100%; }
-table.manus td:last-child { color: var(--ink-soft); font-weight: 400; }
+/* Each paper's progress through the editorial process, left to right. */
+.pipeline-scroll { overflow-x: auto; margin: 1rem 0; }
+.prose table.pipeline {
+    width: 100%;
+    min-width: 52rem;
+    margin: 0;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    font: 0.85rem var(--sans);
+}
+.prose .pipeline th, .prose .pipeline td {
+    padding: 0.55rem 0.3rem;
+    text-align: center;
+    vertical-align: middle;
+    color: var(--ink);
+    font-weight: 400;
+}
+.prose .pipeline thead th {
+    font-weight: 600;
+    font-size: 0.75rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    border-bottom: 2px solid var(--navy);
+    width: 8.5%;
+}
+.prose .pipeline th.paper {
+    text-align: left;
+    width: 32%;
+    padding-right: 1rem;
+    font: 1rem var(--serif);
+}
+.prose .pipeline thead th.paper { font: 600 0.75rem var(--sans); }
+.pipeline .by {
+    display: block;
+    font: italic 0.85rem var(--serif);
+    color: var(--ink-soft);
+}
+/* The progress bar: a band through the cells a paper has passed. */
+.pipeline td.done, .pipeline td.skipped, .pipeline td.current,
+.pipeline-key .key {
+    background-repeat: no-repeat;
+    background-position: center;
+}
+.pipeline td.done, .pipeline-key .key.done {
+    background-image: linear-gradient(var(--royal), var(--royal));
+    background-size: 100% 0.5rem;
+}
+.pipeline td.skipped, .pipeline-key .key.skipped {
+    background-image: repeating-linear-gradient(90deg, var(--royal) 0 0.4rem,
+        transparent 0.4rem 0.7rem);
+    background-size: 100% 0.2rem;
+}
+.prose .pipeline td { padding-left: 0; padding-right: 0; }
+.pipeline td.current {
+    background-image: linear-gradient(var(--royal), var(--royal));
+    background-size: 50% 0.5rem;
+    background-position: left center;
+}
+.pipeline td.current:nth-child(2) { background-image: none; }
+.pipeline tr.stopped td.current { background-image: none; }
+.pipeline .marker {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: var(--gold-light);
+    border: 2px solid var(--gold);
+    color: var(--navy);
+    font: 700 0.75rem var(--sans);
+    white-space: nowrap;
+}
+.pipeline .dot {
+    display: inline-block;
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 50%;
+    background: var(--gold-light);
+    border: 3px solid var(--gold);
+    vertical-align: middle;
+}
+.pipeline td.published .marker { background: var(--navy); color: #fff; }
+.pipeline td.rejected .marker, .pipeline td.withdrawn .marker {
+    background: #fff;
+    border-color: var(--red);
+    color: var(--red);
+}
+.pipeline tbody tr:nth-child(even) th, .pipeline tbody tr:nth-child(even) td {
+    background-color: var(--sky);
+}
+.pipeline tr.stopped td.done {
+    background-image: linear-gradient(var(--rule), var(--rule));
+}
+.pipeline-key { font: 0.8rem var(--sans); color: var(--ink-soft); }
+.pipeline-key .key {
+    display: inline-block;
+    width: 2rem;
+    height: 0.6rem;
+    margin: 0 0.3rem 0 0.9rem;
+    vertical-align: middle;
+}
+.pipeline-key .key:first-child { margin-left: 0; }
+.pipeline-key .key.current {
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 999px;
+    background: var(--gold-light);
+    border: 2px solid var(--gold);
+}
+.sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
 
 .back { font: 0.9rem var(--sans); margin-top: 0; }
 .status {

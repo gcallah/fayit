@@ -1,17 +1,44 @@
 {% extends "base.html" %}
 {% macro manu_table(items) %}
-<table class="manus">
-<thead><tr><th>Title</th><th>Authors</th><th>Status</th></tr></thead>
+<div class="pipeline-scroll">
+<table class="pipeline">
+<thead><tr>
+  <th scope="col" class="paper">Paper</th>
+  {% for state, label in stages %}<th scope="col">{{ label }}</th>{% endfor %}
+</tr></thead>
 <tbody>
 {% for manu_id, manu in items %}
-<tr>
-  <td><a href="{{ url_for('members.manuscript', manu_id=manu_id) }}">{{ manu.title }}</a></td>
-  <td>{{ author_names(manu) }}</td>
-  <td>{{ state_name(manu) }}</td>
+{% set p = progress(manu) %}
+<tr{% if p.outcome in ('rejected', 'withdrawn') %} class="stopped"{% endif %}>
+  <th scope="row" class="paper">
+    <a href="{{ url_for('members.manuscript', manu_id=manu_id) }}">{{ manu.title }}</a>
+    <span class="by">{{ author_names(manu) }}</span>
+  </th>
+  {% for cell in p.cells %}
+  {% set label = stages[loop.index0][1] %}
+  {% if cell == 'current' %}
+  <td class="current{% if p.outcome %} {{ p.outcome }}{% endif %}">
+    {% if p.outcome %}<span class="marker">{{ p.outcome|capitalize }}</span>
+    {% else %}<span class="dot" title="{{ state_name(manu) }}"></span><span class="sr">{{ label }}: here now</span>{% endif %}
+  </td>
+  {% elif cell == 'done' %}
+  <td class="done"><span class="sr">{{ label }}: done</span></td>
+  {% elif cell == 'skipped' %}
+  <td class="skipped" title="Not needed for this paper"><span class="sr">{{ label }}: skipped</span></td>
+  {% else %}
+  <td class="ahead"><span class="sr">{{ label }}: not yet</span></td>
+  {% endif %}
+  {% endfor %}
 </tr>
 {% endfor %}
 </tbody>
 </table>
+</div>
+{% endmacro %}
+{% macro legend() %}
+<p class="pipeline-key"><span class="key done"></span> done
+  <span class="key skipped"></span> not needed (accepted without revisions)
+  <span class="key current"></span> where it is now</p>
 {% endmacro %}
 {% block content %}
 <article class="prose wide">
@@ -21,12 +48,14 @@
   records yet, so there are no manuscripts to show. Please contact the
   editors.</p>
 {% elif 'all' in groups %}
-<p>Your role lets you see every submission.</p>
-{% if groups.all %}{{ manu_table(groups.all) }}
+<p>Your role lets you see every submission. Each row shows how far a
+  paper has got through the editorial process, from submission on the left
+  to publication on the right.</p>
+{% if groups.all %}{{ manu_table(groups.all) }}{{ legend() }}
 {% else %}<p class="pending">No submissions yet.</p>{% endif %}
 {% else %}
 <h2>Your submissions</h2>
-{% if groups.author %}{{ manu_table(groups.author) }}
+{% if groups.author %}{{ manu_table(groups.author) }}{{ legend() }}
 {% else %}<p class="pending">You haven't submitted anything.</p>{% endif %}
 {% if groups.referee %}
 <h2>Papers you are refereeing</h2>

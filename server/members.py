@@ -16,6 +16,7 @@ from markdown import markdown
 import backendcore.users.login as lgn
 
 import manuscripts.core.access as acc
+import manuscripts.core.progress as prg
 import manuscripts.core.query as mqry
 import manuscripts.core.states as mst
 from manuscripts.core.fields import ABSTRACT, AUTHORS, STATE, TEXT, TITLE
@@ -113,7 +114,9 @@ def logout():
 def manuscripts():
     return render_template('manuscripts.html', slug='manuscripts',
                            label='Manuscripts', person=current_person(),
-                           groups=acc.visible_manuscripts(current_email()))
+                           groups=acc.visible_manuscripts(current_email()),
+                           stages=prg.stages(), progress=prg.progress,
+                           wide=True)
 
 
 @members.route('/manuscripts/<manu_id>')
