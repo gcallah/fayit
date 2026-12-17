@@ -46,7 +46,9 @@ replace them later; it would use the same API.
   for the password; on PythonAnywhere run it over `ssh -t`). Login cookies
   are signed with a key kept in `data/secret_key`.
 - `bin/add_manuscript.py paper.md --author "Name <email>"` adds a
-  manuscript from Markdown.
+  manuscript from Markdown; `bin/link_author.py "Name" email` attaches an
+  email to an author added without one (emails stay out of this public
+  repo).
 - Every colour, font and width is in `:root` at the top of `style.css`.
 
 ## Settings

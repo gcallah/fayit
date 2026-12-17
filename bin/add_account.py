@@ -5,7 +5,9 @@ Give someone a login, and their roles on the journal.
     bin/add_account.py email "First Last" --role ED [--role RE ...]
 
 Asks for the password (twice) without echoing it; --reset changes the
-password of an existing login. Roles are the journal's codes: ED editor,
+password of an existing login; --no-login only sets the roles. A person
+may hold several roles (e.g. Editor and Author), and roles are only
+ever added. Roles are the journal's codes: ED editor,
 AU author, RE referee (masthead roles such as ED also put the person on
 the public Masthead page). People already on the journal's records, for
 instance as a manuscript's author, keep their record and gain the roles.
@@ -64,12 +66,14 @@ def main():
     parser.add_argument('--role', action='append', default=[],
                         choices=rls.VALID_ROLES)
     parser.add_argument('--reset', action='store_true')
+    parser.add_argument('--no-login', action='store_true')
     args = parser.parse_args()
     email = args.email.strip().lower()
     first, _, last = args.name.partition(' ')
-    exists = usr.exists(email)
-    password = ask_password() if (args.reset or not exists) else None
-    set_login(email, first, last, password, args.reset)
+    if not args.no_login:
+        exists = usr.exists(email)
+        password = ask_password() if (args.reset or not exists) else None
+        set_login(email, first, last, password, args.reset)
     if args.role:
         set_roles(email, args.name, args.role)
 

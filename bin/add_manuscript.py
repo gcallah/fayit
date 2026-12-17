@@ -6,7 +6,8 @@ Add a manuscript, from a Markdown file, to the journal's manuscripts.
         [--abstract "..."]
 
 The title is the file's first '# ' heading; the heading and the byline
-line under it are dropped from the text. The abstract is optional. Authors are added to the people store as Authors.
+line under it are dropped from the text. The abstract is optional.
+Authors are added to the people store as Authors.
 A manuscript whose title is already there is skipped. Pass '-' as the
 file to read standard input (as bin/deploy.sh-style SSH pipes do).
 """
