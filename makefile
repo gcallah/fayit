@@ -2,13 +2,13 @@ include common.mk
 
 VENV_PYTHON ?= python3.12
 
-.PHONY: dev_env submodule run seed all_tests journal_tests jupdate github
+.PHONY: dev_env submodule run seed deploy all_tests journal_tests jupdate github
 
 # Python 3.10-3.12: the journal package's pins predate 3.13+.
 dev_env: submodule
-	[ -x .venv/bin/python ] || $(VENV_PYTHON) -m venv .venv
-	.venv/bin/pip install --upgrade pip
-	.venv/bin/pip install -r requirements-dev.txt
+	[ -x $(VENV)/bin/python ] || $(VENV_PYTHON) -m venv $(VENV)
+	$(VENV)/bin/pip install --upgrade pip
+	$(VENV)/bin/pip install -r requirements-dev.txt
 
 submodule:
 	git submodule update --init
@@ -26,7 +26,7 @@ all_tests:
 
 # The journal package's own suite, run as Fayit.
 journal_tests:
-	cd journal; PATH=$(FAYIT_ROOT)/.venv/bin:$$PATH $(MAKE) all_tests PYTHONPATH=$(FAYIT_ROOT)/journal
+	cd journal; PATH=$(FAYIT_ROOT)/$(VENV)/bin:$$PATH $(MAKE) all_tests PYTHONPATH=$(FAYIT_ROOT)/journal
 
 # Move the journal submodule to the package's latest main, then test.
 jupdate:
@@ -35,4 +35,8 @@ jupdate:
 
 github:
 	-git commit -a
-	git push origin main
+	git push origin HEAD:main
+
+# Deploy main to fayit.pythonanywhere.com (see bin/deploy.sh).
+deploy:
+	bin/deploy.sh

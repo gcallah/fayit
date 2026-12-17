@@ -25,9 +25,9 @@ jobs:
 
       - name: Install packages
         run: |
-          python -m venv .venv
-          .venv/bin/pip install --upgrade pip
-          .venv/bin/pip install -r requirements-dev.txt
+          python -m venv fayit-venv
+          fayit-venv/bin/pip install --upgrade pip
+          fayit-venv/bin/pip install -r requirements-dev.txt
 
       - name: Run tests
         run: make all_tests

@@ -15,7 +15,7 @@ with BackEndCore's user, text and security namespaces, by
 ```sh
 git clone --recurse-submodules git@github.com:gcallah/fayit.git
 cd fayit
-make dev_env      # makes .venv (Python 3.10-3.12) and installs everything
+make dev_env      # makes fayit-venv (Python 3.10-3.12) and installs everything
 make run          # site at http://127.0.0.1:8000, API docs at /api/
 ```
 

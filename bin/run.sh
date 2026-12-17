@@ -17,8 +17,8 @@ HOST="${HOST:-127.0.0.1}"
 PORT="${PORT:-8000}"
 
 [ -f journal/journal_api/journal.py ] || git submodule update --init
-[ -x .venv/bin/flask ] || make dev_env
+[ -x fayit-venv/bin/flask ] || make dev_env
 
 echo "Starting the Fayit Insights API at http://$HOST:$PORT"
-exec .venv/bin/flask --app server.endpoints run --debug \
+exec fayit-venv/bin/flask --app server.endpoints run --debug \
     --host="$HOST" --port="$PORT"

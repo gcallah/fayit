@@ -8,7 +8,9 @@ export PYTHONPATH := $(FAYIT_ROOT):$(FAYIT_ROOT)/journal$(if $(PYTHONPATH),:$(PY
 # The journal code (JOPTS) and SQLite storage (data/sql.db) are set in
 # server/config.py; tests use data/test_sql.db.
 
-PYTHON ?= $(FAYIT_ROOT)/.venv/bin/python
+# The virtualenv (named like act.sh expects).
+VENV ?= fayit-venv
+PYTHON ?= $(FAYIT_ROOT)/$(VENV)/bin/python
 PYLINT = $(PYTHON) -m flake8
 PYLINTFLAGS = --exclude=__main__.py
 PYTHONFILES = $(wildcard *.py)
