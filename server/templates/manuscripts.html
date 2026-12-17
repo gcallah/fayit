@@ -19,7 +19,7 @@
   {% if cell == 'current' %}
   <td class="current{% if p.outcome %} {{ p.outcome }}{% endif %}">
     {% if p.outcome %}<span class="marker">{{ p.outcome|capitalize }}</span>
-    {% else %}<span class="dot" title="{{ state_name(manu) }}"></span><span class="sr">{{ label }}: here now</span>{% endif %}
+    {% else %}<span class="dot{% if p.aging %} {{ p.aging }}{% endif %}" title="{{ label }}{% if p.days is not none %} for {{ p.days }} day{{ '' if p.days == 1 else 's' }}{% endif %}"></span><span class="sr">{{ label }}: here now{% if p.days is not none %}, for {{ p.days }} day{{ '' if p.days == 1 else 's' }}{% endif %}</span>{% endif %}
   </td>
   {% elif cell == 'done' %}
   <td class="done"><span class="sr">{{ label }}: done</span></td>
@@ -38,7 +38,10 @@
 {% macro legend() %}
 <p class="pipeline-key"><span class="key done"></span> done
   <span class="key skipped"></span> not needed (accepted without revisions)
-  <span class="key current"></span> where it is now</p>
+  <br>Where it is now, by how long it has been there:
+  <span class="key dot green"></span> under {{ green_days }} days
+  <span class="key dot yellow"></span> {{ green_days }}–{{ yellow_days - 1 }} days
+  <span class="key dot red"></span> {{ yellow_days }} days or more</p>
 {% endmacro %}
 {% block content %}
 <article class="prose wide">

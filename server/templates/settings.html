@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="prose narrow">
+<h1>Settings</h1>
+<p>Settings for the whole journal. Editors, Managing Editors and Deputy
+  Editors can change them.</p>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if saved %}<p class="saved" role="status">{{ saved }}</p>{% endif %}
+<form class="login settings" method="post">
+  <h2>Aging</h2>
+  <p>On the manuscripts page, the dot that marks where a paper is now
+    changes colour the longer the paper stays at that stage.</p>
+  <label for="{{ green }}"><span class="dot green"></span>
+    Green for the first</label>
+  <span class="days"><input id="{{ green }}" name="{{ green }}"
+    type="number" min="1" max="3650" step="1" required
+    value="{{ values[green] }}"> days</span>
+  <label for="{{ yellow }}"><span class="dot yellow"></span>
+    Yellow until</label>
+  <span class="days"><input id="{{ yellow }}" name="{{ yellow }}"
+    type="number" min="1" max="3650" step="1" required
+    value="{{ values[yellow] }}"> days</span>
+  <p class="then"><span class="dot red"></span> Red after that.</p>
+  <button type="submit">Save</button>
+</form>
+</article>
+{% endblock %}

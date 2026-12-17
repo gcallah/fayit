@@ -37,7 +37,19 @@ PEOPLE = {p['email']: p for p in (ED_P, AU_P, RE_P, NOBODY)}
 
 
 @pytest.fixture
-def client():
+def saved_settings():
+    """Settings kept in a dict instead of the database."""
+    store = {}
+
+    def save(code, value, editor):
+        store[code] = {'code': code, 'value': str(value), 'editor': editor}
+    with patch('settings.query._stored', side_effect=lambda: dict(store)), \
+         patch('settings.query._save', side_effect=save):
+        yield store
+
+
+@pytest.fixture
+def client(saved_settings):
     app.config['TESTING'] = True
     with patch('manuscripts.core.query.fetch_dict',
                return_value=MANUS), \
@@ -57,6 +69,73 @@ def test_nav_offers_login_when_logged_out(client):
     page = client.get('/').text
     assert 'href="/login"' in page
     assert 'Log out' not in page
+    assert 'href="/manuscripts"' not in page
+    assert 'href="/settings"' not in page
+
+
+def test_nav_for_editor_has_settings(client):
+    log_in(client, 'ed@x.org')
+    page = client.get('/').text
+    assert 'href="/manuscripts"' in page and 'href="/settings"' in page
+
+
+def test_nav_for_author_has_no_settings(client):
+    log_in(client, 'au@x.org')
+    page = client.get('/').text
+    assert 'href="/manuscripts"' in page
+    assert 'href="/settings"' not in page
+
+
+def test_settings_need_login(client):
+    resp = client.get('/settings')
+    assert resp.status_code == HTTPStatus.FOUND
+    assert '/login' in resp.headers['Location']
+
+
+def test_settings_only_for_editors(client):
+    for email in ('au@x.org', 're@x.org'):
+        log_in(client, email)
+        assert client.get('/settings').status_code == HTTPStatus.FORBIDDEN
+        assert client.post('/settings', data={
+            'aging_green_days': '1', 'aging_yellow_days': '2',
+        }).status_code == HTTPStatus.FORBIDDEN
+
+
+def test_settings_show_defaults(client):
+    log_in(client, 'ed@x.org')
+    page = client.get('/settings').text
+    assert 'value="30"' in page and 'value="60"' in page
+
+
+def test_settings_saved(client, saved_settings):
+    log_in(client, 'ed@x.org')
+    resp = client.post('/settings', data={'aging_green_days': '7',
+                                          'aging_yellow_days': '14'})
+    assert resp.status_code == HTTPStatus.OK
+    assert 'Saved.' in resp.text and 'value="7"' in resp.text
+    assert saved_settings['aging_green_days']['editor'] == 'ed@x.org'
+    assert 'under 7 days' in client.get('/manuscripts').text
+
+
+def test_bad_settings_refused(client, saved_settings):
+    log_in(client, 'ed@x.org')
+    resp = client.post('/settings', data={'aging_green_days': '20',
+                                          'aging_yellow_days': '10'})
+    assert resp.status_code == HTTPStatus.BAD_REQUEST
+    assert 'later than the green' in resp.text
+    assert saved_settings == {}
+
+
+def test_dot_coloured_by_age(client):
+    log_in(client, 'ed@x.org')
+    page = client.get('/manuscripts').text
+    # m3 is rejected, so doesn't age; m1 and m2 have no history, so
+    # their age is unknown.
+    assert 'class="dot red"' not in page
+    with patch.dict(MANUS['m2'], history={
+            '2020-01-01T00:00:00': {'new_state': 'submitted'}}):
+        page = client.get('/manuscripts').text
+    assert 'class="dot red"' in page
 
 
 def test_manuscripts_need_login(client):

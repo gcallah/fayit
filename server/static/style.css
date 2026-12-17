@@ -8,6 +8,13 @@
     --gold-light: #ffd23f;    /* "PAPERS" yellow */
     --cream: #fdf6e1;         /* cream panels */
     --red: #c1121f;           /* fees and deadline */
+    /* Aging: how long a paper has sat at its current stage. */
+    --age-green: #2f9e44;
+    --age-green-rim: #1e7a32;
+    --age-yellow: var(--gold-light);
+    --age-yellow-rim: var(--gold);
+    --age-red: var(--red);
+    --age-red-rim: #7d0b14;
     --paper: #ffffff;
     --paper-deep: var(--cream);
     --ink: #14213d;
@@ -224,6 +231,19 @@ form.login button {
 }
 form.login button:hover { background: var(--royal); }
 .error { color: var(--red); font-weight: 600; }
+.saved { color: var(--age-green-rim); font-weight: 600; }
+form.settings h2 { margin: 0.5rem 0 0; }
+form.settings label { display: flex; align-items: center; gap: 0.5rem; }
+form.settings .days { font: 0.95rem var(--sans); color: var(--ink-soft); }
+form.settings .days input { width: 6rem; margin-right: 0.3rem; }
+form.settings .then {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font: 600 0.85rem var(--sans);
+    color: var(--ink-soft);
+    margin: 0 0 1rem;
+}
 
 /* Each paper's progress through the editorial process, left to right. */
 .pipeline-scroll { overflow-x: auto; margin: 1rem 0; }
@@ -299,7 +319,7 @@ form.login button:hover { background: var(--royal); }
     font: 700 0.75rem var(--sans);
     white-space: nowrap;
 }
-.pipeline .dot {
+.dot {
     display: inline-block;
     width: 1.1rem;
     height: 1.1rem;
@@ -308,6 +328,9 @@ form.login button:hover { background: var(--royal); }
     border: 3px solid var(--gold);
     vertical-align: middle;
 }
+.dot.green { background: var(--age-green); border-color: var(--age-green-rim); }
+.dot.yellow { background: var(--age-yellow); border-color: var(--age-yellow-rim); }
+.dot.red { background: var(--age-red); border-color: var(--age-red-rim); }
 .pipeline td.published .marker { background: var(--navy); color: #fff; }
 .pipeline td.rejected .marker, .pipeline td.withdrawn .marker {
     background: #fff;
@@ -329,13 +352,13 @@ form.login button:hover { background: var(--royal); }
     vertical-align: middle;
 }
 .pipeline-key .key:first-child { margin-left: 0; }
-.pipeline-key .key.current {
-    width: 0.8rem;
-    height: 0.8rem;
-    border-radius: 999px;
-    background: var(--gold-light);
-    border: 2px solid var(--gold);
+.pipeline-key .key.dot {
+    width: 0.85rem;
+    height: 0.85rem;
+    border-width: 2px;
+    border-radius: 50%;
 }
+.pipeline-key br + .key { margin-left: 0.4rem; }
 .sr {
     position: absolute;
     width: 1px;

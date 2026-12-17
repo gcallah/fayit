@@ -2,9 +2,9 @@
 Logging in, and the pages that show each person their manuscripts.
 
 Accounts are BackEndCore users (email and password). WHICH manuscripts
-someone may see is decided by the journal package
-(manuscripts.core.access); this module only handles the login session and
-renders what that allows.
+someone may see, and who may change the journal's settings, are decided
+by the journal package (manuscripts.core.access, settings.query); this
+module only handles the login session and renders what that allows.
 """
 from functools import wraps
 
@@ -21,6 +21,7 @@ import manuscripts.core.query as mqry
 import manuscripts.core.states as mst
 from manuscripts.core.fields import ABSTRACT, AUTHORS, STATE, TEXT, TITLE
 import people.query as pqry
+import settings.query as sqry
 from people.fields import NAME
 
 SESSION_EMAIL = 'email'
@@ -75,6 +76,8 @@ def member_context():
     person = current_person() if current_email() else None
     return {
         'logged_in': bool(current_email()),
+        'can_change_settings': bool(current_email())
+        and sqry.may_change(current_email()),
         'member_name': (person or {}).get(NAME) or current_email(),
         'author_names': author_names,
         'state_name': state_name,
@@ -112,11 +115,13 @@ def logout():
 @members.route('/manuscripts')
 @login_required
 def manuscripts():
+    limits = sqry.aging_limits()
     return render_template('manuscripts.html', slug='manuscripts',
                            label='Manuscripts', person=current_person(),
                            groups=acc.visible_manuscripts(current_email()),
-                           stages=prg.stages(), progress=prg.progress,
-                           wide=True)
+                           stages=prg.stages(), wide=True,
+                           progress=lambda m: prg.progress(m, limits=limits),
+                           green_days=limits[0], yellow_days=limits[1])
 
 
 @members.route('/manuscripts/<manu_id>')
@@ -131,3 +136,29 @@ def manuscript(manu_id):
                            label=manu.get(TITLE), manu=manu,
                            abstract=manu.get(ABSTRACT),
                            body=safe_markdown(manu.get(TEXT)))
+
+
+@members.route('/settings', methods=['GET', 'POST'])
+@login_required
+def settings():
+    """The journal's settings, for those allowed to change them."""
+    if not sqry.may_change(current_email()):
+        abort(403)
+    error = saved = None
+    values = sqry.get_all()
+    if request.method == 'POST':
+        green = request.form.get(sqry.AGING_GREEN_DAYS)
+        yellow = request.form.get(sqry.AGING_YELLOW_DAYS)
+        try:
+            values = sqry.set_aging(green, yellow, current_email())
+            saved = 'Saved.'
+        except ValueError as err:
+            error = str(err)
+            values = {sqry.AGING_GREEN_DAYS: green,
+                      sqry.AGING_YELLOW_DAYS: yellow}
+    return render_template('settings.html', slug='settings',
+                           label='Settings', values=values,
+                           error=error, saved=saved,
+                           green=sqry.AGING_GREEN_DAYS,
+                           yellow=sqry.AGING_YELLOW_DAYS), \
+        (400 if error else 200)
