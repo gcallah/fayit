@@ -36,6 +36,6 @@ The deadline for submission of manuscripts for the current call is
 ## How to submit
 
 Papers are to be submitted by email to
-**Stalbert.academics@Office123**.
+**[gcallah@mac.com](mailto:gcallah@mac.com)**.
 
 For enquiries, contact the Managing Editor on **08030445823**.
