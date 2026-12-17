@@ -39,7 +39,7 @@ def nav_items():
     return items
 
 
-@site.context_processor
+@site.app_context_processor
 def journal_context():
     return {
         'journal_name': JOURNAL_NAME,
@@ -80,3 +80,8 @@ def masthead():
 @site.app_errorhandler(404)
 def not_found(_err):
     return render_template('404.html', slug=None, label='Not found'), 404
+
+
+@site.app_errorhandler(403)
+def forbidden(_err):
+    return render_template('403.html', slug=None, label='Not allowed'), 403

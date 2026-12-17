@@ -1,0 +1,130 @@
+"""
+Logging in, and the pages that show each person their manuscripts.
+
+Accounts are BackEndCore users (email and password). WHICH manuscripts
+someone may see is decided by the journal package
+(manuscripts.core.access); this module only handles the login session and
+renders what that allows.
+"""
+from functools import wraps
+
+import nh3
+from flask import (Blueprint, abort, redirect, render_template, request,
+                   session, url_for)
+from markdown import markdown
+
+import backendcore.users.login as lgn
+
+import manuscripts.core.access as acc
+import manuscripts.core.query as mqry
+import manuscripts.core.states as mst
+from manuscripts.core.fields import ABSTRACT, AUTHORS, STATE, TEXT, TITLE
+import people.query as pqry
+from people.fields import NAME
+
+SESSION_EMAIL = 'email'
+
+# Markdown output that survives cleaning: footnotes need their ids,
+# classes and in-page links; nothing that runs scripts is kept.
+CLEAN_ATTRS = {
+    '*': {'class', 'id', 'title'},
+    'a': {'href'},
+    'img': {'src', 'alt'},
+    'td': {'align'},
+    'th': {'align'},
+}
+
+members = Blueprint('members', __name__, template_folder='templates')
+
+
+def current_email():
+    return session.get(SESSION_EMAIL)
+
+
+def current_person():
+    email = current_email()
+    return pqry.fetch_by_email(email) if email else None
+
+
+def login_required(view):
+    @wraps(view)
+    def wrapper(*args, **kwargs):
+        if not current_email():
+            return redirect(url_for('members.login', next=request.path))
+        return view(*args, **kwargs)
+    return wrapper
+
+
+def safe_markdown(text):
+    """Render an author's Markdown, removing any HTML that could run."""
+    html = markdown(text or '', extensions=['extra', 'smarty', 'sane_lists'])
+    return nh3.clean(html, attributes=CLEAN_ATTRS)
+
+
+def author_names(manu):
+    return ', '.join(a.get(NAME) or '' for a in manu.get(AUTHORS) or [])
+
+
+def state_name(manu):
+    return mst.STATE_MAP.get(manu.get(STATE), manu.get(STATE) or '')
+
+
+@members.app_context_processor
+def member_context():
+    person = current_person() if current_email() else None
+    return {
+        'logged_in': bool(current_email()),
+        'member_name': (person or {}).get(NAME) or current_email(),
+        'author_names': author_names,
+        'state_name': state_name,
+    }
+
+
+def safe_next(target):
+    """Only follow redirects within this site."""
+    if target and target.startswith('/') and not target.startswith('//'):
+        return target
+    return url_for('members.manuscripts')
+
+
+@members.route('/login', methods=['GET', 'POST'])
+def login():
+    error = None
+    if request.method == 'POST':
+        email = (request.form.get('email') or '').strip().lower()
+        password = request.form.get('password') or ''
+        if email and password and lgn.login(email, password):
+            session.clear()
+            session[SESSION_EMAIL] = email
+            return redirect(safe_next(request.args.get('next')))
+        error = 'That email and password do not match an account.'
+    return render_template('login.html', slug='login', label='Log in',
+                           error=error), (401 if error else 200)
+
+
+@members.route('/logout', methods=['POST'])
+def logout():
+    session.clear()
+    return redirect(url_for('site.page'))
+
+
+@members.route('/manuscripts')
+@login_required
+def manuscripts():
+    return render_template('manuscripts.html', slug='manuscripts',
+                           label='Manuscripts', person=current_person(),
+                           groups=acc.visible_manuscripts(current_email()))
+
+
+@members.route('/manuscripts/<manu_id>')
+@login_required
+def manuscript(manu_id):
+    manu = mqry.fetch_by_key(manu_id)
+    if not manu:
+        abort(404)
+    if not acc.may_see(current_email(), manu_id):
+        abort(403)
+    return render_template('manuscript.html', slug='manuscripts',
+                           label=manu.get(TITLE), manu=manu,
+                           abstract=manu.get(ABSTRACT),
+                           body=safe_markdown(manu.get(TEXT)))

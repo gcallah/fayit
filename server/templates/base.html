@@ -15,6 +15,14 @@
   {% for item_slug, item_label in nav_items %}
   <a href="/{{ item_slug }}"{% if item_slug == slug %} aria-current="page"{% endif %}>{{ item_label }}</a>
   {% endfor %}
+  {% if logged_in %}
+  <a href="{{ url_for('members.manuscripts') }}"{% if slug == 'manuscripts' %} aria-current="page"{% endif %}>Manuscripts</a>
+  <form class="logout" method="post" action="{{ url_for('members.logout') }}">
+    <button type="submit" title="Logged in as {{ member_name }}">Log out</button>
+  </form>
+  {% else %}
+  <a href="{{ url_for('members.login') }}"{% if slug == 'login' %} aria-current="page"{% endif %}>Log in</a>
+  {% endif %}
 </nav>
 <main>
 {% block content %}{% endblock %}

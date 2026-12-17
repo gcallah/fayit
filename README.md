@@ -39,6 +39,14 @@ replace them later; it would use the same API.
   Restart a running server afterwards, because texts are cached.
 - The pages and their order are set by `PAGES` in `server/site.py`.
 - The masthead page lists the people who hold masthead roles.
+- **Log in** (`server/members.py`): people with a login see manuscripts by
+  role. An Editor sees every submission; anyone else sees the ones they
+  wrote (matched by email) and the ones they referee. Give someone a login
+  and roles with `bin/add_account.py email "First Last" --role ED` (it asks
+  for the password; on PythonAnywhere run it over `ssh -t`). Login cookies
+  are signed with a key kept in `data/secret_key`.
+- `bin/add_manuscript.py paper.md --author "Name <email>"` adds a
+  manuscript from Markdown.
 - Every colour, font and width is in `:root` at the top of `style.css`.
 
 ## Settings

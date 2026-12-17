@@ -10,5 +10,8 @@ site shows, and their URLs, are listed in `PAGES` in `server/site.py`:
 | `about.md`         | `/about`       |
 | `submissions.md`   | `/submissions` |
 
+`manuscripts/manuscripts.json` lists demo manuscripts (a Markdown file and
+its authors) that `make seed` adds if no manuscript has that title yet.
+
 The masthead page lists the people in the journal's people store who hold
 masthead roles (Editor, Editorial Board, ...).

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% macro manu_table(items) %}
+<table class="manus">
+<thead><tr><th>Title</th><th>Authors</th><th>Status</th></tr></thead>
+<tbody>
+{% for manu_id, manu in items %}
+<tr>
+  <td><a href="{{ url_for('members.manuscript', manu_id=manu_id) }}">{{ manu.title }}</a></td>
+  <td>{{ author_names(manu) }}</td>
+  <td>{{ state_name(manu) }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% endmacro %}
+{% block content %}
+<article class="prose wide">
+<h1>Manuscripts</h1>
+{% if not person %}
+<p class="pending">Your account isn't linked to anyone on the journal's
+  records yet, so there are no manuscripts to show. Please contact the
+  editors.</p>
+{% elif 'all' in groups %}
+<p>As an editor you can see every submission.</p>
+{% if groups.all %}{{ manu_table(groups.all) }}
+{% else %}<p class="pending">No submissions yet.</p>{% endif %}
+{% else %}
+<h2>Your submissions</h2>
+{% if groups.author %}{{ manu_table(groups.author) }}
+{% else %}<p class="pending">You haven't submitted anything.</p>{% endif %}
+{% if groups.referee %}
+<h2>Papers you are refereeing</h2>
+{{ manu_table(groups.referee) }}
+{% endif %}
+{% endif %}
+</article>
+{% endblock %}

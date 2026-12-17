@@ -20,9 +20,11 @@ api:
 web:
 	./web.sh
 
-# Load content/pages/*.md into the text store (restart a running server).
+# Load content/pages/*.md into the text store, and add the demo
+# manuscripts in content/manuscripts/ (restart a running server).
 seed:
 	$(PYTHON) bin/seed_texts.py
+	$(PYTHON) bin/seed_manuscripts.py
 
 # Fayit's own tests (the app boots with the journal API mounted).
 all_tests:

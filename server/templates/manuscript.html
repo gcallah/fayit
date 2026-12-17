@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="prose">
+<p class="back"><a href="{{ url_for('members.manuscripts') }}">&larr; Manuscripts</a></p>
+<p class="status">{{ state_name(manu) }}</p>
+<h1>{{ manu.title }}</h1>
+<p class="authors">{{ author_names(manu) }}</p>
+{% if abstract %}
+<section class="abstract">
+  <h2>Abstract</h2>
+  <p>{{ abstract }}</p>
+</section>
+{% endif %}
+<div class="manuscript-text">{{ body | safe }}</div>
+</article>
+{% endblock %}

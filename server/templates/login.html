@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="prose narrow">
+<h1>Log in</h1>
+<p>Editors, authors and referees: log in to see your manuscripts.</p>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form class="login" method="post">
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" autocomplete="username"
+         value="{{ request.form.email or '' }}" required autofocus>
+  <label for="password">Password</label>
+  <input id="password" name="password" type="password"
+         autocomplete="current-password" required>
+  <button type="submit">Log in</button>
+</form>
+</article>
+{% endblock %}

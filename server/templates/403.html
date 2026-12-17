@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="prose">
+  <h1>Not available</h1>
+  <p>Your account doesn't have access to this page.
+    <a href="{{ url_for('members.manuscripts') }}">Back to your manuscripts</a>.</p>
+</article>
+{% endblock %}

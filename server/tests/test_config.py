@@ -20,3 +20,14 @@ def test_ignores_other_journals_settings():
 def test_fayit_prefix_overrides():
     env = cfg.apply_settings({'FAYIT_SQLITE_LOC': '/elsewhere'})
     assert env['SQLITE_LOC'] == '/elsewhere'
+
+
+def test_secret_key_kept(tmp_path):
+    env = {'SQLITE_LOC': str(tmp_path)}
+    key = cfg.secret_key(env)
+    assert len(key) >= 32
+    assert cfg.secret_key(env) == key
+
+
+def test_secret_key_from_env():
+    assert cfg.secret_key({'FAYIT_SECRET_KEY': 'abc'}) == 'abc'

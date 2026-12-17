@@ -20,6 +20,8 @@ from backendcore.api.user_data import api as user_data
 from backendcore.api.text import api as text
 from backendcore.api.sec_manager import api as sec_manager
 
+from server import config
+from server.members import members
 from server.site import site, JOURNAL_NAME
 
 NAMESPACES = (journal, user_data, text, sec_manager)
@@ -57,9 +59,17 @@ def create_api_app():
     return app
 
 
+def add_site(app):
+    app.secret_key = config.secret_key()
+    app.config['SESSION_COOKIE_HTTPONLY'] = True
+    app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+    app.register_blueprint(site)
+    app.register_blueprint(members)
+
+
 def create_web_app():
     app = new_flask_app()
-    app.register_blueprint(site)
+    add_site(app)
     return app
 
 
@@ -67,6 +77,6 @@ def create_app():
     app = new_flask_app()
     # The pages go in first, so they own '/' (flask-restx also claims it
     # when its docs live elsewhere).
-    app.register_blueprint(site)
+    add_site(app)
     add_api(app, SWAGGER_BESIDE_SITE)
     return app
