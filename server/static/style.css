@@ -1,12 +1,20 @@
 /* Every colour, font and width for the site is defined here. */
 :root {
-    --paper: #f8f6f1;
-    --paper-deep: #ece7dc;
-    --ink: #1f2330;
-    --ink-soft: #5a5f6e;
-    --accent: #23395b;        /* deep slate blue */
-    --accent-warm: #a07a2c;   /* old gold */
-    --rule: #d8d1c1;
+    /* Colours taken from the call-for-papers poster. */
+    --navy: #0a1f5c;          /* banner navy */
+    --royal: #1747a6;         /* royal blue */
+    --sky: #e8f1fb;           /* pale sky behind the panels */
+    --gold: #d9a521;          /* gold trim */
+    --gold-light: #ffd23f;    /* "PAPERS" yellow */
+    --cream: #fdf6e1;         /* cream panels */
+    --red: #c1121f;           /* fees and deadline */
+    --paper: #ffffff;
+    --paper-deep: var(--cream);
+    --ink: #14213d;
+    --ink-soft: #4a5673;
+    --accent: var(--royal);
+    --accent-warm: var(--gold);
+    --rule: #d6dcea;
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia,
         serif;
     --display: "Hoefler Text", "Baskerville", "Iowan Old Style", Georgia,
@@ -20,7 +28,7 @@
 
 body {
     margin: 0;
-    background: var(--paper);
+    background: var(--sky);
     color: var(--ink);
     font: 1.1rem/1.65 var(--serif);
     display: flex;
@@ -33,21 +41,26 @@ a:hover { color: var(--accent-warm); }
 
 header.masthead {
     text-align: center;
-    padding: calc(var(--gap) * 2.5) var(--gap) var(--gap);
-    border-bottom: 1px solid var(--rule);
+    padding: calc(var(--gap) * 2.5) var(--gap) calc(var(--gap) * 1.25);
+    background: linear-gradient(180deg, var(--royal), var(--navy));
+    border-bottom: 4px solid var(--gold);
 }
 
 .journal-name {
     font: 400 clamp(2.2rem, 6vw, 3.4rem)/1.1 var(--display);
-    letter-spacing: 0.04em;
-    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #ffffff;
     text-decoration: none;
 }
 
 .tagline {
     margin: 0.5rem 0 0;
-    font: italic 1.05rem var(--serif);
-    color: var(--ink-soft);
+    font: 600 0.95rem var(--sans);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold-light);
 }
 
 nav {
@@ -56,30 +69,34 @@ nav {
     justify-content: center;
     gap: 0.25rem 1.75rem;
     padding: 0.75rem var(--gap);
-    border-bottom: 3px double var(--accent-warm);
+    background: var(--navy);
+    border-bottom: 1px solid var(--gold);
     font: 500 0.85rem var(--sans);
     letter-spacing: 0.12em;
     text-transform: uppercase;
 }
 
-nav a { text-decoration: none; color: var(--ink-soft); }
-nav a:hover, nav a[aria-current="page"] { color: var(--accent); }
+nav a { text-decoration: none; color: #dfe6f5; }
+nav a:hover, nav a[aria-current="page"] { color: var(--gold-light); }
 nav a[aria-current="page"] {
-    border-bottom: 2px solid var(--accent-warm);
+    border-bottom: 2px solid var(--gold);
 }
 
 main {
     flex: 1;
     width: 100%;
     max-width: var(--text-width);
-    margin: 0 auto;
+    margin: var(--gap) auto calc(var(--gap) * 2);
+    background: var(--paper);
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(10, 31, 92, 0.08);
     padding: calc(var(--gap) * 1.5) var(--gap) calc(var(--gap) * 3);
 }
 
 .prose h1, .prose h2, .prose h3 {
     font-family: var(--display);
     font-weight: 400;
-    color: var(--accent);
+    color: var(--navy);
     line-height: 1.25;
 }
 
@@ -113,10 +130,17 @@ main {
 .callout {
     margin: 2rem 0;
     padding: 0.25rem 1.5rem 1rem;
-    background: var(--paper-deep);
-    border-left: 4px solid var(--accent-warm);
+    background: var(--cream);
+    border: 2px solid var(--gold);
+    border-radius: 10px;
 }
-.callout h2 { margin-top: 1rem; }
+.callout h2 {
+    margin: 1rem -1.5rem 0.75rem;
+    padding: 0.4rem 1.5rem;
+    background: var(--navy);
+    color: #ffffff;
+}
+.callout strong { color: var(--red); }
 
 .prose table { border-collapse: collapse; margin: 1rem 0; }
 .prose th, .prose td {
@@ -125,14 +149,16 @@ main {
     text-align: left;
 }
 .prose th { font: 600 0.85rem var(--sans); color: var(--ink-soft); }
+.prose td:last-child { color: var(--red); font-weight: 600; }
 
 .motto { font: italic 0.95rem var(--serif); margin-bottom: 0.25rem; }
 
 footer {
     text-align: center;
     padding: var(--gap);
-    border-top: 1px solid var(--rule);
-    background: var(--paper-deep);
+    border-top: 4px solid var(--gold);
+    background: var(--navy);
     font: 0.85rem var(--sans);
-    color: var(--ink-soft);
+    color: #dfe6f5;
 }
+footer .motto { color: var(--gold-light); }

@@ -1,6 +1,6 @@
 # About the Journal
 
-**Fayit Insights: Journal of Philosophy, Theology and Society (JOPTS)** is a
+**Fayit Insights: Journal of Philosophy, Theology and Society** is a
 multidisciplinary, peer-reviewed journal that explores philosophical and
 theological insights into contemporary societal challenges.
 
@@ -39,7 +39,7 @@ seeking understanding.
 
 20. Interdisciplinary and Emerging Societal Issues
 
-## Why publish with JOPTS?
+## Why publish with Fayit Insights?
 
 - Rigorous double-blind peer review
 - International visibility
