@@ -1,10 +1,10 @@
 include common.mk
 
-VENV_PYTHON ?= python3.12
+VENV_PYTHON ?= python3.13
 
 .PHONY: dev_env submodule api web seed deploy all_tests journal_tests jupdate github
 
-# Python 3.10-3.12: the journal package's pins predate 3.13+.
+# Python 3.13, to match the PythonAnywhere web app.
 dev_env: submodule
 	[ -x $(VENV)/bin/python ] || $(VENV_PYTHON) -m venv $(VENV)
 	$(VENV)/bin/pip install --upgrade pip
