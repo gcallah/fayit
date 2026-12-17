@@ -14,7 +14,7 @@ import text.query as tqry
 from text.fields import TEXT
 
 JOURNAL_NAME = 'Fayit Insights'
-TAGLINE = 'Journal of Philosophy, Theology and Society (JOPTS)'
+TAGLINE = 'Journal of Philosophy, Theology and Society'
 PUBLISHER = 'Saint Albert Institute, Fadan-Kagoma'
 MOTTO = 'Advancing Knowledge, Deepening Inquiry, Transforming Society.'
 
