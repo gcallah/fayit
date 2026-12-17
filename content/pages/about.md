@@ -8,36 +8,36 @@ The journal is published by the **Saint Albert Institute, Fayit,
 Fadan-Kagoma**, whose motto is *Fides Quaerens Intellectum*: faith
 seeking understanding.
 
-## Sub-themes {: #sub-themes }
+## Sub-themes (20) {: #sub-themes }
 
-### Philosophical sub-themes
+### A. Philosophical sub-themes (1–11)
 
-- Metaphysics, Ontology
-- Epistemology, Knowledge
-- Ethics and Moral Challenges
-- Political Philosophy
-- Philosophy of Law
-- Philosophy of Religion
-- Philosophy of Science
-- Philosophy of Education
-- Social and Cultural Philosophy
-- Environmental Philosophy
-- Current Trends in African Philosophy
+1. Metaphysics, Ontology
+2. Epistemology, Knowledge
+3. Ethics and Moral Challenges
+4. Political Philosophy
+5. Philosophy of Law
+6. Philosophy of Religion
+7. Philosophy of Science
+8. Philosophy of Education
+9. Social and Cultural Philosophy
+10. Environmental Philosophy
+11. Current Trends in African Philosophy
 
-### Theological sub-themes
+### B. Theological sub-themes (12–19)
 
-- Moral Theology
-- Biblical Theology
-- Systematic Theology
-- Pastoral Theology
-- Theology of Social Justice
-- Ecclesiology
-- Theology of Peace
-- Public Theology and Contemporary Religious and Civil Governance
+12. Moral Theology
+13. Biblical Theology
+14. Systematic Theology
+15. Pastoral Theology
+16. Theology of Social Justice
+17. Ecclesiology
+18. Theology of Peace
+19. Public Theology and Contemporary Religious and Civil Governance
 
-### Interdisciplinary sub-theme
+### C. Interdisciplinary sub-theme (20)
 
-- Interdisciplinary and Emerging Societal Issues
+20. Interdisciplinary and Emerging Societal Issues
 
 ## Why publish with JOPTS?
 
