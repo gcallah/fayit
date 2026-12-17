@@ -63,6 +63,16 @@ the repo root, because it imports its modules by top-level name. That means
 this repo must never have its own top-level `text`, `people` or
 `manuscripts` packages, because they would shadow the package's.
 
+## Deploying
+
+The site is hosted at https://fayit.pythonanywhere.com (Python 3.13).
+`make deploy` connects over SSH and runs `bin/pa_rebuild.sh` there. That
+script resets `~/fayit` to `origin/main`, installs the requirements into
+`~/.virtualenvs/fayit`, loads `content/pages/`, and installs
+`deploy/pythonanywhere_wsgi.py` as the site's WSGI file, which reloads it.
+Set the account password in `FAYIT_PA_PWD` first (or install an SSH key);
+never commit it.
+
 ## Tests
 
 - `make all_tests` lints and tests this repo, checking that the app boots
