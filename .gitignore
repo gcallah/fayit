@@ -11,3 +11,6 @@ htmlcov/
 *~
 *.swp
 .DS_Store
+
+# Local agent notes
+agents.md
