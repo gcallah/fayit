@@ -1,0 +1,13 @@
+.venv/
+*-venv/
+.env
+data/
+journal_submissions/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+*~
+*.swp
+.DS_Store

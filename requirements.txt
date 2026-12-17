@@ -1,0 +1,3 @@
+# Everything the journal package needs (including BackEndCore).
+-r journal/requirements.txt
+markdown

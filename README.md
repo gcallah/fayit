@@ -1,2 +1,63 @@
-# fayit
+# Fayit Insights
+
 A new journal of theology, philosophy and society.
+
+This repository is the Fayit Insights journal site. Everything that is not
+specific to Fayit Insights (manuscript workflow, people and roles, editable
+page text) comes from the shared
+[journal](https://github.com/gcallah/journal) package. That package sits here
+as the git submodule `journal/`, and its Flask-RESTX API is mounted, along
+with BackEndCore's user, text and security namespaces, by
+`server/endpoints.py`.
+
+## Getting started
+
+```sh
+git clone --recurse-submodules git@github.com:gcallah/fayit.git
+cd fayit
+make dev_env      # makes .venv (Python 3.10-3.12) and installs everything
+make run          # site at http://127.0.0.1:8000, API docs at /api/
+```
+
+If you cloned without `--recurse-submodules`, `make submodule` fetches the
+journal package.
+
+## The web site
+
+For now the public pages are rendered by Flask itself (`server/site.py`,
+`server/templates/`, `server/static/style.css`). A React front end may
+replace them later; it would use the same API.
+
+- Page text is Markdown in the journal's text store. It is seeded from
+  `content/pages/<title>.md` by `make seed` (see `content/README.md`).
+  Restart a running server afterwards, because texts are cached.
+- The pages and their order are set by `PAGES` in `server/site.py`.
+- The masthead page lists the people who hold masthead roles.
+- Every colour, font and width is in `:root` at the top of `style.css`.
+
+## Settings
+
+The journal's data lives in SQLite, in the single file `data/sql.db`, so
+there is no database server to run. The defaults are set in
+`server/config.py` before anything else loads. Override them in the
+environment or in a `.env` file (see `.env.example`):
+
+| Variable       | Default        | Meaning                                             |
+|----------------|----------------|-----------------------------------------------------|
+| `JOURNAL_CODE` | `JOPTS`        | Prefix for this journal's tables (`JOPTS_manuscripts`...) |
+| `SQLITE_LOC`   | `data/`        | Folder holding `sql.db`                             |
+| `PROJ_DIR`     | repo root      | Uploads go in `$PROJ_DIR/journal_submissions`       |
+| `PORT`         | `8000`         | Dev server port                                     |
+
+The journal package must be on `PYTHONPATH` as `journal/` itself, not just
+the repo root, because it imports its modules by top-level name. That means
+this repo must never have its own top-level `text`, `people` or
+`manuscripts` packages, because they would shadow the package's.
+
+## Tests
+
+- `make all_tests` lints and tests this repo, checking that the app boots
+  with the journal API mounted.
+- `make journal_tests` runs the journal package's own suite.
+- `make jupdate` moves the submodule to the package's latest `main` and
+  re-tests. Commit the new submodule pointer if everything passes.

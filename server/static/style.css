@@ -1,0 +1,138 @@
+/* Every colour, font and width for the site is defined here. */
+:root {
+    --paper: #f8f6f1;
+    --paper-deep: #ece7dc;
+    --ink: #1f2330;
+    --ink-soft: #5a5f6e;
+    --accent: #23395b;        /* deep slate blue */
+    --accent-warm: #a07a2c;   /* old gold */
+    --rule: #d8d1c1;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia,
+        serif;
+    --display: "Hoefler Text", "Baskerville", "Iowan Old Style", Georgia,
+        serif;
+    --sans: "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif;
+    --text-width: 42rem;
+    --gap: 1.5rem;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 1.1rem/1.65 var(--serif);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+a { color: var(--accent); }
+a:hover { color: var(--accent-warm); }
+
+header.masthead {
+    text-align: center;
+    padding: calc(var(--gap) * 2.5) var(--gap) var(--gap);
+    border-bottom: 1px solid var(--rule);
+}
+
+.journal-name {
+    font: 400 clamp(2.2rem, 6vw, 3.4rem)/1.1 var(--display);
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.tagline {
+    margin: 0.5rem 0 0;
+    font: italic 1.05rem var(--serif);
+    color: var(--ink-soft);
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1.75rem;
+    padding: 0.75rem var(--gap);
+    border-bottom: 3px double var(--accent-warm);
+    font: 500 0.85rem var(--sans);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+nav a { text-decoration: none; color: var(--ink-soft); }
+nav a:hover, nav a[aria-current="page"] { color: var(--accent); }
+nav a[aria-current="page"] {
+    border-bottom: 2px solid var(--accent-warm);
+}
+
+main {
+    flex: 1;
+    width: 100%;
+    max-width: var(--text-width);
+    margin: 0 auto;
+    padding: calc(var(--gap) * 1.5) var(--gap) calc(var(--gap) * 3);
+}
+
+.prose h1, .prose h2, .prose h3 {
+    font-family: var(--display);
+    font-weight: 400;
+    color: var(--accent);
+    line-height: 1.25;
+}
+
+.prose h1 { font-size: 2rem; margin-top: 0; }
+.prose h2 { font-size: 1.4rem; margin-top: 2rem; }
+.prose blockquote {
+    margin: 1.5rem 0;
+    padding-left: 1rem;
+    border-left: 3px solid var(--accent-warm);
+    color: var(--ink-soft);
+    font-style: italic;
+}
+
+.pending { color: var(--ink-soft); font-style: italic; }
+
+.role h2 {
+    font-size: 0.85rem;
+    font-family: var(--sans);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-warm);
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 0.25rem;
+}
+
+.people { list-style: none; padding: 0; }
+.people li { margin-bottom: 1rem; }
+.person-name { font-size: 1.15rem; }
+.bio { margin: 0.2rem 0 0; color: var(--ink-soft); font-size: 0.98rem; }
+
+.callout {
+    margin: 2rem 0;
+    padding: 0.25rem 1.5rem 1rem;
+    background: var(--paper-deep);
+    border-left: 4px solid var(--accent-warm);
+}
+.callout h2 { margin-top: 1rem; }
+
+.prose table { border-collapse: collapse; margin: 1rem 0; }
+.prose th, .prose td {
+    padding: 0.4rem 1.5rem 0.4rem 0;
+    border-bottom: 1px solid var(--rule);
+    text-align: left;
+}
+.prose th { font: 600 0.85rem var(--sans); color: var(--ink-soft); }
+
+.motto { font: italic 0.95rem var(--serif); margin-bottom: 0.25rem; }
+
+footer {
+    text-align: center;
+    padding: var(--gap);
+    border-top: 1px solid var(--rule);
+    background: var(--paper-deep);
+    font: 0.85rem var(--sans);
+    color: var(--ink-soft);
+}

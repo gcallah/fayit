@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="prose">
+<h1>Masthead</h1>
+{% for role, people in groups.items() %}
+<section class="role">
+  <h2>{{ role }}</h2>
+  <ul class="people">
+  {% for person in people %}
+    <li>
+      <span class="person-name">{{ person.name }}</span>
+      {% if person.bio %}<p class="bio">{{ person.bio }}</p>{% endif %}
+    </li>
+  {% endfor %}
+  </ul>
+</section>
+{% else %}
+<p class="pending">The masthead will be announced soon.</p>
+{% endfor %}
+</article>
+{% endblock %}

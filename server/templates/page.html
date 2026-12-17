@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+{% if body %}
+<article class="prose">{{ body | safe }}</article>
+{% else %}
+<article class="prose">
+  {% if slug %}<h1>{{ label }}</h1>{% endif %}
+  <p class="pending">This page is coming soon.</p>
+</article>
+{% endif %}
+{% endblock %}

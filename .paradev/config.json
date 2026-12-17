@@ -1,0 +1,4 @@
+{
+  "setup": ["make dev_env"],
+  "run": ["bin/run.sh"]
+}
