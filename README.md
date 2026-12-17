@@ -16,13 +16,19 @@ with BackEndCore's user, text and security namespaces, by
 git clone --recurse-submodules git@github.com:gcallah/fayit.git
 cd fayit
 make dev_env      # makes fayit-venv (Python 3.10-3.12) and installs everything
-make run          # site at http://127.0.0.1:8000, API docs at /api/
+./web.sh          # web pages at http://127.0.0.1:8080
+./local.sh        # the API, Swagger UI at http://127.0.0.1:8000
 ```
 
 If you cloned without `--recurse-submodules`, `make submodule` fetches the
 journal package.
 
 ## The web site
+
+There are three Flask apps (`server/apps.py`): the API alone, with its
+Swagger UI at `/` (`local.sh`); the web pages alone (`web.sh`); and both
+together, pages at `/` and Swagger UI at `/api/`, for hosting on one domain
+(`server/endpoints.py`, used on PythonAnywhere). Both scripts take `PORT=`.
 
 For now the public pages are rendered by Flask itself (`server/site.py`,
 `server/templates/`, `server/static/style.css`). A React front end may
@@ -47,7 +53,7 @@ environment or in a `.env` file (see `.env.example`):
 | `JOURNAL_CODE` | `JOPTS`        | Prefix for this journal's tables (`JOPTS_manuscripts`...) |
 | `SQLITE_LOC`   | `data/`        | Folder holding `sql.db`                             |
 | `PROJ_DIR`     | repo root      | Uploads go in `$PROJ_DIR/journal_submissions`       |
-| `PORT`         | `8000`         | Dev server port                                     |
+| `PORT`         | 8000 / 8080    | Dev server port (`local.sh` / `web.sh`)             |
 
 The journal package must be on `PYTHONPATH` as `journal/` itself, not just
 the repo root, because it imports its modules by top-level name. That means

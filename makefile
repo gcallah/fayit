@@ -2,7 +2,7 @@ include common.mk
 
 VENV_PYTHON ?= python3.12
 
-.PHONY: dev_env submodule run seed deploy all_tests journal_tests jupdate github
+.PHONY: dev_env submodule api web seed deploy all_tests journal_tests jupdate github
 
 # Python 3.10-3.12: the journal package's pins predate 3.13+.
 dev_env: submodule
@@ -13,8 +13,12 @@ dev_env: submodule
 submodule:
 	git submodule update --init
 
-run:
-	bin/run.sh
+# The API with Swagger UI on :8000, and the web pages on :8080.
+api:
+	./local.sh
+
+web:
+	./web.sh
 
 # Load content/pages/*.md into the text store (restart a running server).
 seed:
