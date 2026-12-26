@@ -253,6 +253,56 @@ form.people label.role {
 }
 form.people label.role input { margin: 0; }
 .optional { font-weight: 400; }
+form.submit-form { max-width: none; }
+form.submit-form textarea {
+    font: 1rem var(--serif);
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    margin-bottom: 0.6rem;
+    resize: vertical;
+}
+form.submit-form textarea:focus { outline: 2px solid var(--gold); border-color: var(--gold); }
+form.submit-form fieldset {
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 0.5rem 1rem 0.5rem;
+    margin: 0.25rem 0 1rem;
+    display: grid;
+    gap: 0.3rem;
+}
+form.submit-form legend { font: 600 0.85rem var(--sans); color: var(--ink-soft); }
+form.submit-form .author-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 1rem;
+}
+form.submit-form .author-row label { display: grid; gap: 0.2rem; }
+form.submit-form .author-row input { margin-bottom: 0.3rem; }
+@media (max-width: 32rem) {
+    form.submit-form .author-row { grid-template-columns: 1fr; }
+}
+form.submit-form input[type=file] { border: 0; padding-left: 0; }
+.hint, .req { font: 400 0.8rem var(--sans); color: var(--ink-soft); }
+form.submit-form p.hint { margin: 0 0 0.4rem; }
+form.submit-form .or {
+    font: italic 0.95rem var(--serif);
+    color: var(--ink-soft);
+    margin: 0;
+}
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.button-link {
+    display: inline-block;
+    padding: 0.6rem 1.6rem;
+    border-radius: 6px;
+    background: var(--navy);
+    color: #fff !important;
+    font: 600 0.9rem var(--sans);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+}
+.button-link:hover { background: var(--royal); }
 .note { font: 0.9rem var(--sans); color: var(--ink-soft); }
 .prose table.people-list { width: 100%; font: 0.9rem var(--sans); }
 .prose .people-list td:last-child { color: var(--ink); font-weight: 400; }

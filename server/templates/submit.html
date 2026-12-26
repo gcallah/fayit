@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="prose">
+<h1>Submit a paper</h1>
+<p>Please read the <a href="/submissions">submission guidelines</a> first.
+  Your paper will be acknowledged and sent for double-blind peer review.</p>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form class="login submit-form" method="post" enctype="multipart/form-data">
+  <label for="title">Title</label>
+  <input id="title" name="title" required maxlength="300"
+         value="{{ form.title or '' }}">
+
+  <fieldset class="authors-set">
+    <legend>Authors</legend>
+    <p class="hint">The first author is the corresponding author. Leave
+      unused rows blank.</p>
+    {% for a in authors %}
+    <div class="author-row">
+      <label>Name{% if loop.first %} <span class="req">(required)</span>{% endif %}
+        <input name="author_name" value="{{ a.name or '' }}"
+               {% if loop.first %}required{% endif %} maxlength="200"></label>
+      <label>Email{% if loop.first %} <span class="req">(required)</span>{% endif %}
+        <input name="author_email" type="email" value="{{ a.email or '' }}"
+               {% if loop.first %}required{% endif %} maxlength="200"></label>
+    </div>
+    {% endfor %}
+  </fieldset>
+
+  <label for="abstract">Abstract <span class="hint">(no more than {{ max_words }} words)</span></label>
+  <textarea id="abstract" name="abstract" rows="7" required>{{ form.abstract or '' }}</textarea>
+
+  <fieldset>
+    <legend>Your paper</legend>
+    <label for="file">Upload a file
+      <span class="hint">({{ '.' ~ exts|join(', .') }}; up to {{ max_mb }} MB)</span></label>
+    <input id="file" name="file" type="file"
+           accept="{{ '.' ~ exts|join(',.') }}">
+    <p class="or">or</p>
+    <label for="text">Paste its text <span class="hint">(Markdown is fine)</span></label>
+    <textarea id="text" name="text" rows="10">{{ form.text or '' }}</textarea>
+  </fieldset>
+
+  <div class="hp" aria-hidden="true">
+    <label for="{{ honeypot }}">Leave this empty</label>
+    <input id="{{ honeypot }}" name="{{ honeypot }}" tabindex="-1" autocomplete="off">
+  </div>
+  <button type="submit">Submit</button>
+</form>
+</article>
+{% endblock %}

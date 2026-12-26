@@ -18,6 +18,9 @@ git submodule update --init -q
 [ -x "$VENV/bin/python" ] || "$PYTHON" -m venv "$VENV"
 "$VENV/bin/pip" install -q --upgrade pip
 "$VENV/bin/pip" install -q -r requirements.txt
+# Uploaded papers (docx etc.) are converted with pandoc, which
+# PythonAnywhere doesn't have: fetch it once into ~/bin.
+"$VENV/bin/python" -c "import pypandoc; pypandoc.ensure_pandoc_installed(quiet=True)"
 
 echo "Loading page texts and demo manuscripts"
 PYTHONPATH="$PROJ:$PROJ/journal" "$VENV/bin/python" bin/seed_texts.py

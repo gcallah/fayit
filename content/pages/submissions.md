@@ -35,7 +35,9 @@ The deadline for submission of manuscripts for the current call is
 
 ## How to submit
 
-Papers are to be submitted by email to
-**[gcallah@mac.com](mailto:gcallah@mac.com)**.
+Submit your paper through the journal's website: you can upload it
+(Word, Markdown, HTML or plain text) or paste its text.
+
+<p><a class="button-link" href="/submit">Submit a paper</a></p>
 
 For enquiries, contact the Managing Editor on **08030445823**.

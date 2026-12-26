@@ -285,3 +285,76 @@ def test_add_person_needs_a_role(client, added):
     assert 'at least one role' in resp.text
     assert 'value="Ada Obi"' in resp.text
     assert calls == [] and not reload.called
+
+
+# Submitting a paper.
+import io  # noqa: E402
+
+SUBMISSION = {'title': 'A Paper', 'abstract': 'Short.',
+              'author_name': ['Ada Obi', ''],
+              'author_email': ['ada@x.org', ''],
+              'text': 'The text.'}
+
+
+@pytest.fixture
+def submitted():
+    with patch('manuscripts.core.submit.submit',
+               return_value='m9') as submit:
+        yield submit
+
+
+def test_submit_form_is_public(client):
+    page = client.get('/submit').text
+    assert 'name="title"' in page and 'type="file"' in page
+    assert page.count('name="author_name"') == 4
+
+
+def test_submit_paper(client, submitted):
+    resp = client.post('/submit', data=SUBMISSION)
+    assert resp.status_code == HTTPStatus.OK
+    assert 'We have received <strong>A Paper</strong>' in resp.text
+    args, kwargs = submitted.call_args
+    assert args == ('A Paper', 'Short.', [
+        {'name': 'Ada Obi', 'email': 'ada@x.org'},
+        {'name': '', 'email': ''}])
+    assert kwargs['text'] == 'The text.'
+
+
+def test_submit_with_file(client, submitted):
+    data = dict(SUBMISSION, text='',
+                file=(io.BytesIO(b'words'), 'paper.docx'))
+    client.post('/submit', data=data, content_type='multipart/form-data')
+    assert submitted.call_args.kwargs['file'].filename == 'paper.docx'
+
+
+def test_refused_submission_keeps_what_was_typed(client):
+    with patch('manuscripts.core.submit.submit',
+               side_effect=ValueError('Please include an abstract.')):
+        resp = client.post('/submit', data=SUBMISSION)
+    assert resp.status_code == HTTPStatus.BAD_REQUEST
+    assert 'Please include an abstract.' in resp.text
+    assert 'value="A Paper"' in resp.text and 'value="ada@x.org"' in resp.text
+
+
+def test_robots_get_thanks_but_nothing_added(client, submitted):
+    resp = client.post('/submit', data=dict(SUBMISSION,
+                                            website='http://spam'))
+    assert resp.status_code == HTTPStatus.OK
+    submitted.assert_not_called()
+
+
+def test_upload_too_large(client):
+    big = io.BytesIO(b'x' * (21 * 1024 * 1024))
+    resp = client.post('/submit', data=dict(SUBMISSION, file=(big, 'p.md')),
+                       content_type='multipart/form-data')
+    assert resp.status_code == HTTPStatus.REQUEST_ENTITY_TOO_LARGE
+    assert 'limit is 20 MB' in resp.text
+
+
+def test_submissions_page_links_to_form():
+    import os
+    path = os.path.join(os.path.dirname(__file__), '..', '..', 'content',
+                        'pages', 'submissions.md')
+    with open(path) as f:
+        page = f.read()
+    assert 'href="/submit"' in page and 'gcallah@mac.com' not in page

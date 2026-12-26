@@ -23,6 +23,7 @@ from backendcore.api.sec_manager import api as sec_manager
 from server import config
 from server.members import members
 from server.site import site, JOURNAL_NAME
+from server.submit import submit, MAX_UPLOAD_MB
 
 NAMESPACES = (journal, user_data, text, sec_manager)
 SWAGGER_AT_ROOT = '/'
@@ -65,6 +66,8 @@ def add_site(app):
     app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
     app.register_blueprint(site)
     app.register_blueprint(members)
+    app.register_blueprint(submit)
+    app.config['MAX_CONTENT_LENGTH'] = MAX_UPLOAD_MB * 1024 * 1024
 
 
 def create_web_app():
