@@ -4,7 +4,7 @@
 <table class="pipeline">
 <thead><tr>
   <th scope="col" class="paper">Paper</th>
-  {% for state, label in stages %}<th scope="col">{{ label }}</th>{% endfor %}
+  {% for state, label in stages %}{% set words = label.split(' ', 1) %}<th scope="col">{{ words[0] }}{% if words|length > 1 %}<br>{{ words[1] }}{% endif %}</th>{% endfor %}
 </tr></thead>
 <tbody>
 {% for manu_id, manu in items %}

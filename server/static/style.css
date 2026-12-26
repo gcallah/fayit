@@ -272,7 +272,7 @@ form.settings .then {
 .pipeline-scroll { overflow-x: auto; margin: 1rem 0; }
 .prose table.pipeline {
     width: 100%;
-    min-width: 56rem;
+    min-width: 60rem;
     margin: 0;
     table-layout: fixed;
     border-collapse: separate;
@@ -295,7 +295,10 @@ form.settings .then {
     width: 9.25%;
     padding: 0.5rem 0.3rem;
     vertical-align: bottom;
-    hyphens: auto;
+    /* Whole words only: "Referee" over "review", never "Refe-ree". */
+    hyphens: manual;
+    overflow-wrap: normal;
+    word-break: keep-all;
 }
 .prose .pipeline th.paper {
     text-align: left;

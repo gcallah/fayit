@@ -168,10 +168,11 @@ def row_cells(page, title):
 def test_editor_sees_how_far_each_paper_has_got(client):
     log_in(client, 'ed@x.org')
     page = client.get('/manuscripts').text
-    heads = re.findall(r'<th scope="col"[^>]*>([^<]*)</th>', page)
-    assert heads == ['Paper', 'Submitted', 'Referee review',
-                     'Author revisions', 'Editor review', 'Copy editing',
-                     'Author review', 'Formatting', 'Published']
+    heads = re.findall(r'<th scope="col"[^>]*>(.*?)</th>', page)
+    assert heads == ['Paper', 'Submitted', 'Referee<br>review',
+                     'Author<br>revisions', 'Editor<br>review',
+                     'Copy<br>editing', 'Author<br>review', 'Formatting',
+                     'Published']
     assert row_cells(page, 'Someone else') == ['current'] + ['ahead'] * 7
     assert row_cells(page, 'By Au') == ['done', 'current'] + ['ahead'] * 6
     assert row_cells(page, 'Turned down') \
