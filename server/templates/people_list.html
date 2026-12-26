@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="prose wide">
+<div class="title-row">
+  <h1>People</h1>
+  {% if can_add %}<a class="button-link" href="{{ url_for('members.add_people') }}">Add a person</a>{% endif %}
+</div>
+<p>Everyone on the journal's records: editors, board members, authors
+  and referees.</p>
+<div class="role-filter" role="group" aria-label="Show only one role">
+  <a href="{{ url_for('members.people_list') }}"{% if not role %} aria-current="true"{% endif %}>Everyone ({{ total }})</a>
+  {% for code, descr, n in choices %}
+  <a href="{{ url_for('members.people_list', role=code) }}"{% if role == code %} aria-current="true"{% endif %}>{{ descr }} ({{ n }})</a>
+  {% endfor %}
+</div>
+{% if people %}
+<div class="pipeline-scroll">
+<table class="people-list">
+<thead><tr><th>Name</th><th>Email</th><th>Affiliation</th><th>Roles</th></tr></thead>
+<tbody>
+{% for p in people %}
+<tr><td>{{ p.name }}</td>
+  <td>{% if p.email %}<a href="mailto:{{ p.email }}">{{ p.email }}</a>{% endif %}</td>
+  <td>{{ p.affiliation }}</td><td>{{ p.role_names|join(', ') }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% else %}
+<p class="pending">No one{% if role_name %} with the role {{ role_name }}{% endif %} yet.</p>
+{% endif %}
+</article>
+{% endblock %}

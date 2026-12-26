@@ -321,6 +321,34 @@ form.edit-page .actions a { font: 0.9rem var(--sans); }
 }
 .button-link:hover { background: var(--royal); }
 .note { font: 0.9rem var(--sans); color: var(--ink-soft); }
+.title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+.title-row h1 { margin-bottom: 0; }
+.role-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 1rem 0;
+}
+.role-filter a {
+    font: 0.85rem var(--sans);
+    padding: 0.2rem 0.75rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    color: var(--ink);
+    text-decoration: none;
+}
+.role-filter a:hover { border-color: var(--gold); color: var(--ink); }
+.role-filter a[aria-current] {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+}
 .prose table.people-list { width: 100%; font: 0.9rem var(--sans); }
 .prose .people-list td:last-child { color: var(--ink); font-weight: 400; }
 form.settings label { display: flex; align-items: center; gap: 0.5rem; }

@@ -243,7 +243,7 @@ def added():
         yield calls, reload
 
 
-def test_add_people_link_only_for_editors(client):
+def test_people_link_only_for_editors(client):
     assert 'href="/people"' not in client.get('/').text
     log_in(client, 'au@x.org')
     assert 'href="/people"' not in client.get('/').text
@@ -251,12 +251,14 @@ def test_add_people_link_only_for_editors(client):
     assert 'href="/people"' in client.get('/').text
 
 
-def test_add_people_only_for_editors(client, added):
+def test_people_pages_only_for_editors(client, added):
     assert client.get('/people').status_code == HTTPStatus.FOUND
+    assert client.get('/people/add').status_code == HTTPStatus.FOUND
     for email in ('au@x.org', 're@x.org'):
         log_in(client, email)
         assert client.get('/people').status_code == HTTPStatus.FORBIDDEN
-        assert client.post('/people', data={
+        assert client.get('/people/add').status_code == HTTPStatus.FORBIDDEN
+        assert client.post('/people/add', data={
             'name': 'X', 'email': 'x@y.org', 'roles': ['RE'],
         }).status_code == HTTPStatus.FORBIDDEN
     assert added[0] == []
@@ -265,9 +267,9 @@ def test_add_people_only_for_editors(client, added):
 def test_add_person(client, added):
     calls, reload = added
     log_in(client, 'ed@x.org')
-    page = client.get('/people').text
+    page = client.get('/people/add').text
     assert 'value="RE"' in page and 'Referee' in page
-    resp = client.post('/people', data={
+    resp = client.post('/people/add', data={
         'name': 'Ada Obi', 'email': 'ada@x.org', 'affiliation': 'Jos',
         'roles': ['RE', 'EB']})
     assert resp.status_code == HTTPStatus.OK
@@ -279,7 +281,7 @@ def test_add_person(client, added):
 def test_add_person_needs_a_role(client, added):
     calls, reload = added
     log_in(client, 'ed@x.org')
-    resp = client.post('/people', data={'name': 'Ada Obi',
+    resp = client.post('/people/add', data={'name': 'Ada Obi',
                                         'email': 'ada@x.org'})
     assert resp.status_code == HTTPStatus.BAD_REQUEST
     assert 'at least one role' in resp.text
@@ -435,3 +437,24 @@ def test_page_text_is_sanitized(client, texts):
     page = client.get('/').text
     assert '<script>alert' not in page
     assert 'class="button-link" href="/submit"' in page
+
+
+LISTED = {'a': {'_id': 'a', 'name': 'Zed Zulu', 'email': 'z@x.org',
+                'roles': ['RE']},
+          'b': {'_id': 'b', 'name': 'Ada Obi', 'email': 'a@x.org',
+                'roles': ['DE', 'AU'], 'affiliation': 'Jos'}}
+
+
+def test_people_list(client):
+    log_in(client, 'ed@x.org')
+    with patch('people.query.fetch_dict', return_value=LISTED):
+        page = client.get('/people').text
+        reffing = client.get('/people?role=RE').text
+        assert client.get('/people?role=ZZ').status_code \
+            == HTTPStatus.NOT_FOUND
+    assert page.index('Ada Obi') < page.index('Zed Zulu')
+    assert 'Deputy Editor, Author' in page and '>Jos<' in page
+    assert 'Everyone (2)' in page and 'Referee (1)' in page
+    assert 'role=ED' not in page        # no one holds it
+    assert 'href="/people/add"' in page
+    assert 'Zed Zulu' in reffing and 'Ada Obi' not in reffing

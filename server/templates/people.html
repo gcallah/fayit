@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <article class="prose wide">
-<h1>Add people</h1>
+<h1>Add a person</h1>
 <p>Add someone to the journal's records with at least one role. If they
   are already on the records (same email), they are given the roles they
   don't yet have.</p>
@@ -29,19 +29,6 @@
   <button type="submit">Add</button>
 </form>
 
-<h2>On the records</h2>
-{% if people %}
-<div class="pipeline-scroll">
-<table class="people-list">
-<thead><tr><th>Name</th><th>Email</th><th>Affiliation</th><th>Roles</th></tr></thead>
-<tbody>
-{% for p in people %}
-<tr><td>{{ p.name }}</td><td>{{ p.email or '' }}</td>
-  <td>{{ p.affiliation or '' }}</td><td>{{ p.roles }}</td></tr>
-{% endfor %}
-</tbody>
-</table>
-</div>
-{% else %}<p class="pending">No one yet.</p>{% endif %}
+<p><a href="{{ url_for('members.people_list') }}">Back to the list of people</a></p>
 </article>
 {% endblock %}

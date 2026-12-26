@@ -27,7 +27,7 @@ import text.query as tqry
 from text.fields import TEXT as PAGE_TEXT
 from server.markup import safe_markdown
 from server.reload import reload_site
-from people.fields import AFFILIATION, NAME
+from people.fields import NAME
 
 SESSION_EMAIL = 'email'
 
@@ -67,8 +67,8 @@ def member_context():
         'logged_in': bool(current_email()),
         'can_change_settings': bool(current_email())
         and sqry.may_change(current_email()),
-        'can_add_people': bool(current_email())
-        and padm.may_add_people(current_email()),
+        'can_list_people': bool(current_email())
+        and padm.may_list_people(current_email()),
         'can_edit_pages': bool(current_email())
         and tadm.may_edit(current_email()),
         'member_name': (person or {}).get(NAME) or current_email(),
@@ -157,18 +157,30 @@ def settings():
         (400 if error else 200)
 
 
-def people_on_record():
-    """Everyone on the journal's records, by name, with their roles."""
-    people = sorted(pqry.fetch_dict().values(),
-                    key=lambda p: (p.get(NAME) or '').lower())
-    return [{'name': p.get(NAME), 'email': p.get('email'),
-             'affiliation': p.get(AFFILIATION),
-             'roles': ', '.join(rls.get_descr(r) or r
-                                for r in p.get(rls.ROLES) or [])}
-            for p in people]
+@members.route('/people')
+@login_required
+def people_list():
+    """Everyone on the journal's records, optionally only one role."""
+    if not padm.may_list_people(current_email()):
+        abort(403)
+    role = request.args.get('role') or None
+    try:
+        people = padm.directory(role)
+    except ValueError:
+        abort(404)
+    counts = padm.role_counts()
+    return render_template('people_list.html', slug='people',
+                           label='People', people=people, role=role,
+                           role_name=rls.get_descr(role) if role else None,
+                           total=len(padm.directory()),
+                           choices=[(c, d, counts[c])
+                                    for c, d in padm.role_choices()
+                                    if counts.get(c)],
+                           can_add=padm.may_add_people(current_email()),
+                           wide=True)
 
 
-@members.route('/people', methods=['GET', 'POST'])
+@members.route('/people/add', methods=['GET', 'POST'])
 @login_required
 def add_people():
     """Add people to the journal's records, with their roles."""
@@ -189,10 +201,9 @@ def add_people():
             reload_site()   # so every worker sees the change
         except ValueError as err:
             error = str(err)
-    return render_template('people.html', slug='people', label='Add people',
+    return render_template('people.html', slug='people', label='Add a person',
                            form=form, error=error, done=done,
-                           choices=padm.role_choices(),
-                           people=people_on_record(), wide=True), \
+                           choices=padm.role_choices()), \
         (400 if error else 200)
 
 
