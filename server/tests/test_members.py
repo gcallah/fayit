@@ -223,3 +223,64 @@ def test_logout(client):
     log_in(client, 'au@x.org')
     client.post('/logout')
     assert client.get('/manuscripts').status_code == HTTPStatus.FOUND
+
+
+@pytest.fixture
+def added():
+    """Record add_person calls instead of writing to the database."""
+    calls = []
+
+    def fake_add(name, email, roles, affiliation=''):
+        import people.admin as padm
+        name, email, roles = padm.check(name, email, roles)
+        calls.append((name, email, roles, affiliation))
+        return {'person': {'name': name, 'email': email},
+                'created': True, 'added': roles}
+    with patch('people.admin.add_person', side_effect=fake_add), \
+         patch('people.query.fetch_dict', return_value={}), \
+         patch('server.members.reload_site') as reload:
+        yield calls, reload
+
+
+def test_add_people_link_only_for_editors(client):
+    assert 'href="/people"' not in client.get('/').text
+    log_in(client, 'au@x.org')
+    assert 'href="/people"' not in client.get('/').text
+    log_in(client, 'ed@x.org')
+    assert 'href="/people"' in client.get('/').text
+
+
+def test_add_people_only_for_editors(client, added):
+    assert client.get('/people').status_code == HTTPStatus.FOUND
+    for email in ('au@x.org', 're@x.org'):
+        log_in(client, email)
+        assert client.get('/people').status_code == HTTPStatus.FORBIDDEN
+        assert client.post('/people', data={
+            'name': 'X', 'email': 'x@y.org', 'roles': ['RE'],
+        }).status_code == HTTPStatus.FORBIDDEN
+    assert added[0] == []
+
+
+def test_add_person(client, added):
+    calls, reload = added
+    log_in(client, 'ed@x.org')
+    page = client.get('/people').text
+    assert 'value="RE"' in page and 'Referee' in page
+    resp = client.post('/people', data={
+        'name': 'Ada Obi', 'email': 'ada@x.org', 'affiliation': 'Jos',
+        'roles': ['RE', 'EB']})
+    assert resp.status_code == HTTPStatus.OK
+    assert 'Added Ada Obi' in resp.text
+    assert calls == [('Ada Obi', 'ada@x.org', ['RE', 'EB'], 'Jos')]
+    reload.assert_called_once()
+
+
+def test_add_person_needs_a_role(client, added):
+    calls, reload = added
+    log_in(client, 'ed@x.org')
+    resp = client.post('/people', data={'name': 'Ada Obi',
+                                        'email': 'ada@x.org'})
+    assert resp.status_code == HTTPStatus.BAD_REQUEST
+    assert 'at least one role' in resp.text
+    assert 'value="Ada Obi"' in resp.text
+    assert calls == [] and not reload.called

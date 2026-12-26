@@ -20,9 +20,12 @@ import manuscripts.core.progress as prg
 import manuscripts.core.query as mqry
 import manuscripts.core.states as mst
 from manuscripts.core.fields import ABSTRACT, AUTHORS, STATE, TEXT, TITLE
+import people.admin as padm
 import people.query as pqry
+import people.roles as rls
 import settings.query as sqry
-from people.fields import NAME
+from server.reload import reload_site
+from people.fields import AFFILIATION, NAME
 
 SESSION_EMAIL = 'email'
 
@@ -78,6 +81,8 @@ def member_context():
         'logged_in': bool(current_email()),
         'can_change_settings': bool(current_email())
         and sqry.may_change(current_email()),
+        'can_add_people': bool(current_email())
+        and padm.may_add_people(current_email()),
         'member_name': (person or {}).get(NAME) or current_email(),
         'author_names': author_names,
         'state_name': state_name,
@@ -161,4 +166,43 @@ def settings():
                            error=error, saved=saved,
                            green=sqry.AGING_GREEN_DAYS,
                            yellow=sqry.AGING_YELLOW_DAYS), \
+        (400 if error else 200)
+
+
+def people_on_record():
+    """Everyone on the journal's records, by name, with their roles."""
+    people = sorted(pqry.fetch_dict().values(),
+                    key=lambda p: (p.get(NAME) or '').lower())
+    return [{'name': p.get(NAME), 'email': p.get('email'),
+             'affiliation': p.get(AFFILIATION),
+             'roles': ', '.join(rls.get_descr(r) or r
+                                for r in p.get(rls.ROLES) or [])}
+            for p in people]
+
+
+@members.route('/people', methods=['GET', 'POST'])
+@login_required
+def add_people():
+    """Add people to the journal's records, with their roles."""
+    if not padm.may_add_people(current_email()):
+        abort(403)
+    error = done = None
+    form = {}
+    if request.method == 'POST':
+        form = {'name': request.form.get('name', ''),
+                'email': request.form.get('email', ''),
+                'affiliation': request.form.get('affiliation', ''),
+                'roles': request.form.getlist('roles')}
+        try:
+            result = padm.add_person(form['name'], form['email'],
+                                     form['roles'], form['affiliation'])
+            done = padm.describe(result)
+            form = {}
+            reload_site()   # so every worker sees the change
+        except ValueError as err:
+            error = str(err)
+    return render_template('people.html', slug='people', label='Add people',
+                           form=form, error=error, done=done,
+                           choices=padm.role_choices(),
+                           people=people_on_record(), wide=True), \
         (400 if error else 200)

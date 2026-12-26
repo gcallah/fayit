@@ -22,6 +22,9 @@
   {% endfor %}
   {% if logged_in %}
   <a href="{{ url_for('members.manuscripts') }}"{% if slug == 'manuscripts' %} aria-current="page"{% endif %}>Manuscripts</a>
+  {% if can_add_people %}
+  <a href="{{ url_for('members.add_people') }}"{% if slug == 'people' %} aria-current="page"{% endif %}>Add people</a>
+  {% endif %}
   {% if can_change_settings %}
   <a href="{{ url_for('members.settings') }}"{% if slug == 'settings' %} aria-current="page"{% endif %}>Settings</a>
   {% endif %}

@@ -233,6 +233,29 @@ form.login button:hover { background: var(--royal); }
 .error { color: var(--red); font-weight: 600; }
 .saved { color: var(--age-green-rim); font-weight: 600; }
 form.settings h2 { margin: 0.5rem 0 0; }
+form.people { max-width: 30rem; }
+form.people fieldset {
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 0.5rem 1rem 0.75rem;
+    margin: 0.25rem 0 1rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: 0.2rem 1rem;
+}
+form.people legend { font: 600 0.85rem var(--sans); color: var(--ink-soft); }
+form.people label.role {
+    font: 0.95rem var(--sans);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+form.people label.role input { margin: 0; }
+.optional { font-weight: 400; }
+.note { font: 0.9rem var(--sans); color: var(--ink-soft); }
+.prose table.people-list { width: 100%; font: 0.9rem var(--sans); }
+.prose .people-list td:last-child { color: var(--ink); font-weight: 400; }
 form.settings label { display: flex; align-items: center; gap: 0.5rem; }
 form.settings .days { font: 0.95rem var(--sans); color: var(--ink-soft); }
 form.settings .days input { width: 6rem; margin-right: 0.3rem; }

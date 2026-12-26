@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="prose wide">
+<h1>Add people</h1>
+<p>Add someone to the journal's records with at least one role. If they
+  are already on the records (same email), they are given the roles they
+  don't yet have.</p>
+<p class="note">This doesn't give them a login. Logins are still made
+  with <code>bin/add_account.py</code>.</p>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if done %}<p class="saved" role="status">{{ done }}</p>{% endif %}
+<form class="login people" method="post">
+  <label for="name">Name</label>
+  <input id="name" name="name" required maxlength="200"
+         value="{{ form.name or '' }}" autofocus>
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" required maxlength="200"
+         value="{{ form.email or '' }}">
+  <label for="affiliation">Affiliation <span class="optional">(optional)</span></label>
+  <input id="affiliation" name="affiliation" maxlength="200"
+         value="{{ form.affiliation or '' }}">
+  <fieldset>
+    <legend>Roles (at least one)</legend>
+    {% for code, descr in choices %}
+    <label class="role"><input type="checkbox" name="roles" value="{{ code }}"
+      {% if code in (form.roles or []) %}checked{% endif %}> {{ descr }}</label>
+    {% endfor %}
+  </fieldset>
+  <button type="submit">Add</button>
+</form>
+
+<h2>On the records</h2>
+{% if people %}
+<div class="pipeline-scroll">
+<table class="people-list">
+<thead><tr><th>Name</th><th>Email</th><th>Affiliation</th><th>Roles</th></tr></thead>
+<tbody>
+{% for p in people %}
+<tr><td>{{ p.name }}</td><td>{{ p.email or '' }}</td>
+  <td>{{ p.affiliation or '' }}</td><td>{{ p.roles }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% else %}<p class="pending">No one yet.</p>{% endif %}
+</article>
+{% endblock %}
