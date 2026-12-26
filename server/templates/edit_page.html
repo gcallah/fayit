@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="prose">
+<h1>Edit {{ page_label }}</h1>
+<p class="note">The page is written in
+  <a href="https://www.markdownguide.org/basic-syntax/">Markdown</a>:
+  <code># Heading</code>, <code>## Subheading</code>,
+  <code>**bold**</code>, <code>*italic*</code>,
+  <code>[link text](https://…)</code>, and a blank line between
+  paragraphs. Saving changes the page for everyone straight away.</p>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form class="login edit-page" method="post">
+  <label for="text">Page text</label>
+  <textarea id="text" name="text" rows="28" required>{{ body }}</textarea>
+  <div class="actions">
+    <button type="submit">Save</button>
+    <a href="{{ '/' ~ slug }}">Cancel</a>
+  </div>
+</form>
+</article>
+{% endblock %}

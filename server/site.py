@@ -7,10 +7,10 @@ comes from its people store. Which pages exist, and in what order they
 appear in the navigation, is set by PAGES below.
 """
 from flask import Blueprint, abort, render_template
-from markdown import markdown
 
 import people.query as pqry
 import text.query as tqry
+from server.markup import safe_markdown
 from text.fields import TEXT
 
 JOURNAL_NAME = 'Fayit Insights'
@@ -51,11 +51,15 @@ def journal_context():
 
 
 def page_html(title):
-    """The named text rendered from Markdown, or None if it isn't there."""
+    """
+    The named text rendered from Markdown, or None if it isn't there.
+    Editors can change these texts on the site, so the HTML is cleaned
+    of anything that could run.
+    """
     entry = tqry.fetch_by_key(title)
     if not entry or not entry.get(TEXT):
         return None
-    return markdown(entry[TEXT], extensions=['extra', 'smarty', 'sane_lists'])
+    return safe_markdown(entry[TEXT])
 
 
 @site.route('/')

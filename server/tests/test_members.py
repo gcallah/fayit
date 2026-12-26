@@ -358,3 +358,80 @@ def test_submissions_page_links_to_form():
     with open(path) as f:
         page = f.read()
     assert 'href="/submit"' in page and 'gcallah@mac.com' not in page
+
+
+# Editing page texts.
+@pytest.fixture
+def texts():
+    store = {'submissions': {'title': 'submissions',
+                             'text': '# Submission Guidelines\n\nOld.\n'},
+             'home': {'title': 'home', 'text': 'Welcome.'}}
+
+    def update(title, text, editor):
+        store[title] = {'title': title, 'text': text, 'Editor': editor}
+    with patch('text.query.fetch_by_key', side_effect=store.get), \
+         patch('text.query.update', side_effect=update), \
+         patch('server.members.reload_site') as reload:
+        yield store, reload
+
+
+def test_edit_link_only_for_editors(client, texts):
+    assert 'Edit this page' not in client.get('/submissions').text
+    log_in(client, 'au@x.org')
+    assert 'Edit this page' not in client.get('/submissions').text
+    log_in(client, 'ed@x.org')
+    page = client.get('/submissions').text
+    assert 'href="/edit/submissions"' in page
+
+
+def test_only_editors_may_edit(client, texts):
+    assert client.get('/edit/submissions').status_code == HTTPStatus.FOUND
+    log_in(client, 'au@x.org')
+    assert client.get('/edit/submissions').status_code \
+        == HTTPStatus.FORBIDDEN
+    assert client.post('/edit/submissions', data={'text': 'Hacked'}) \
+        .status_code == HTTPStatus.FORBIDDEN
+    assert 'Old.' in texts[0]['submissions']['text']
+
+
+def test_edit_page(client, texts):
+    store, reload = texts
+    log_in(client, 'ed@x.org')
+    assert 'Old.\n</textarea>' in client.get('/edit/submissions').text
+    resp = client.post('/edit/submissions',
+                       data={'text': '# Guidelines\n\nNew.'})
+    assert resp.status_code == HTTPStatus.FOUND
+    assert resp.headers['Location'] == '/submissions'
+    assert store['submissions'] == {'title': 'submissions',
+                                    'text': '# Guidelines\n\nNew.\n',
+                                    'Editor': 'ed@x.org'}
+    reload.assert_called_once()
+    assert '<h1>Guidelines</h1>' in client.get('/submissions').text
+
+
+def test_edit_home_page(client, texts):
+    log_in(client, 'ed@x.org')
+    assert 'href="/edit/"' in client.get('/').text
+    resp = client.post('/edit/', data={'text': 'Hello.'})
+    assert resp.headers['Location'] == '/'
+
+
+def test_empty_page_refused(client, texts):
+    log_in(client, 'ed@x.org')
+    resp = client.post('/edit/submissions', data={'text': '  '})
+    assert resp.status_code == HTTPStatus.BAD_REQUEST
+    assert 'cannot be empty' in resp.text
+    assert 'Old.' in texts[0]['submissions']['text']
+
+
+def test_unknown_page(client, texts):
+    log_in(client, 'ed@x.org')
+    assert client.get('/edit/nope').status_code == HTTPStatus.NOT_FOUND
+
+
+def test_page_text_is_sanitized(client, texts):
+    texts[0]['home']['text'] = 'Hi <script>alert(1)</script> ' \
+        '<a class="button-link" href="/submit">Go</a>'
+    page = client.get('/').text
+    assert '<script>alert' not in page
+    assert 'class="button-link" href="/submit"' in page

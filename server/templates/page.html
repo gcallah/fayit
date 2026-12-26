@@ -1,5 +1,8 @@
 {% extends "base.html" %}
 {% block content %}
+{% if can_edit_pages %}
+<p class="edit-link"><a href="{{ url_for('members.edit_page', slug=slug) }}">Edit this page</a></p>
+{% endif %}
 {% if body %}
 <article class="prose">{{ body | safe }}</article>
 {% else %}

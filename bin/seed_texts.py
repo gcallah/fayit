@@ -4,8 +4,9 @@ Load the page texts in content/pages/ into the journal's text store.
 
 Each file content/pages/<title>.md becomes (or replaces) the text with
 that title; server/site.py's PAGES says which titles the site shows.
-Texts edited through the API since the last seed are overwritten, so
-edit the files here, or edit through the API, but not both.
+A text an editor has changed on the site is left alone, so their work
+survives deploys: from then on that page is edited on the site, and its
+file here no longer matters (it is still used for a fresh database).
 
 Run with `make seed`. It writes to the SQLite database server/config.py
 names (data/sql.db unless FAYIT_SQLITE_LOC says otherwise).
@@ -19,6 +20,7 @@ SEED_EDITOR = 'content/pages'
 sys.path[:0] = [REPO, os.path.join(REPO, 'journal')]
 
 import server  # noqa: E402,F401  (applies the SQLite defaults first)
+import text.admin as tadm  # noqa: E402
 import text.query as tqry  # noqa: E402
 from text.fields import TEXT, TITLE  # noqa: E402
 
@@ -35,7 +37,9 @@ def seed(pages_dir=PAGES_DIR):
     for title, path in page_files(pages_dir):
         with open(path, encoding='utf-8') as f:
             body = f.read()
-        if tqry.fetch_by_key(title):
+        if tadm.edited_on_site(title, SEED_EDITOR):
+            print(f'Kept {title} (edited on the site)')
+        elif tqry.fetch_by_key(title):
             tqry.update(title, body, SEED_EDITOR)
             print(f'Updated {title}')
         else:

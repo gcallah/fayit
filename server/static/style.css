@@ -290,6 +290,23 @@ form.submit-form .or {
     color: var(--ink-soft);
     margin: 0;
 }
+.edit-link {
+    text-align: right;
+    margin: -0.75rem 0 0.5rem;
+    font: 600 0.85rem var(--sans);
+}
+form.edit-page { max-width: none; }
+form.edit-page textarea {
+    font: 0.9rem/1.5 ui-monospace, Menlo, Consolas, monospace;
+    padding: 0.6rem 0.7rem;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    margin-bottom: 0.8rem;
+    resize: vertical;
+}
+form.edit-page textarea:focus { outline: 2px solid var(--gold); border-color: var(--gold); }
+form.edit-page .actions { display: flex; align-items: center; gap: 1.2rem; }
+form.edit-page .actions a { font: 0.9rem var(--sans); }
 .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .button-link {
     display: inline-block;

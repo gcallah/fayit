@@ -8,10 +8,8 @@ module only handles the login session and renders what that allows.
 """
 from functools import wraps
 
-import nh3
 from flask import (Blueprint, abort, redirect, render_template, request,
                    session, url_for)
-from markdown import markdown
 
 import backendcore.users.login as lgn
 
@@ -24,20 +22,14 @@ import people.admin as padm
 import people.query as pqry
 import people.roles as rls
 import settings.query as sqry
+import text.admin as tadm
+import text.query as tqry
+from text.fields import TEXT as PAGE_TEXT
+from server.markup import safe_markdown
 from server.reload import reload_site
 from people.fields import AFFILIATION, NAME
 
 SESSION_EMAIL = 'email'
-
-# Markdown output that survives cleaning: footnotes need their ids,
-# classes and in-page links; nothing that runs scripts is kept.
-CLEAN_ATTRS = {
-    '*': {'class', 'id', 'title'},
-    'a': {'href'},
-    'img': {'src', 'alt'},
-    'td': {'align'},
-    'th': {'align'},
-}
 
 members = Blueprint('members', __name__, template_folder='templates')
 
@@ -60,12 +52,6 @@ def login_required(view):
     return wrapper
 
 
-def safe_markdown(text):
-    """Render an author's Markdown, removing any HTML that could run."""
-    html = markdown(text or '', extensions=['extra', 'smarty', 'sane_lists'])
-    return nh3.clean(html, attributes=CLEAN_ATTRS)
-
-
 def author_names(manu):
     return ', '.join(a.get(NAME) or '' for a in manu.get(AUTHORS) or [])
 
@@ -83,6 +69,8 @@ def member_context():
         and sqry.may_change(current_email()),
         'can_add_people': bool(current_email())
         and padm.may_add_people(current_email()),
+        'can_edit_pages': bool(current_email())
+        and tadm.may_edit(current_email()),
         'member_name': (person or {}).get(NAME) or current_email(),
         'author_names': author_names,
         'state_name': state_name,
@@ -206,3 +194,31 @@ def add_people():
                            choices=padm.role_choices(),
                            people=people_on_record(), wide=True), \
         (400 if error else 200)
+
+
+@members.route('/edit/', defaults={'slug': ''}, methods=['GET', 'POST'])
+@members.route('/edit/<slug>', methods=['GET', 'POST'])
+@login_required
+def edit_page(slug):
+    """Change the text of one of the site's pages."""
+    from server.site import PAGES
+    if slug not in PAGES:
+        abort(404)
+    if not tadm.may_edit(current_email()):
+        abort(403)
+    title, label = PAGES[slug]
+    error = None
+    if request.method == 'POST':
+        body = request.form.get('text', '')
+        try:
+            tadm.edit(title, body, current_email())
+            reload_site()   # so every worker shows the new text
+            return redirect(url_for('site.page', slug=slug) if slug
+                            else url_for('site.page'))
+        except ValueError as err:
+            error = str(err)
+    else:
+        body = (tqry.fetch_by_key(title) or {}).get(PAGE_TEXT, "")
+    return render_template('edit_page.html', slug=slug,
+                           label=f'Edit {label}', page_label=label,
+                           body=body, error=error), (400 if error else 200)
