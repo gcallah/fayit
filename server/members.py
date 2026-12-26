@@ -9,13 +9,14 @@ module only handles the login session and renders what that allows.
 from functools import wraps
 from urllib.parse import quote, urlencode
 
-from flask import (Blueprint, abort, make_response, redirect,
+from flask import (Blueprint, abort, flash, make_response, redirect,
                    render_template, request, session, url_for)
 
 import backendcore.users.login as lgn
 
 import manuscripts.core.access as acc
 import manuscripts.core.progress as prg
+import manuscripts.core.workflow as wf
 import manuscripts.core.query as mqry
 import manuscripts.core.states as mst
 from manuscripts.core.fields import ABSTRACT, AUTHORS, STATE, TEXT, TITLE
@@ -121,6 +122,8 @@ def manuscripts():
                            groups=acc.visible_manuscripts(current_email()),
                            stages=prg.stages(), wide=True,
                            progress=lambda m: prg.progress(m, limits=limits),
+                           can_act=lambda manu_id: bool(
+                               wf.actions_for(current_email(), manu_id)),
                            green_days=limits[0], yellow_days=limits[1])
 
 
@@ -302,3 +305,48 @@ def mail_link(name, email, password, login_url) -> str:
     return 'mailto:' + quote(email) + '?' + urlencode(
         {'subject': 'Your Fayit Insights login', 'body': body},
         quote_via=quote)
+
+
+@members.route('/manuscripts/<manu_id>/actions', methods=['GET', 'POST'])
+@login_required
+def manuscript_actions(manu_id):
+    """What the person logged in may do to this paper now, and doing it."""
+    email = current_email()
+    manu = mqry.fetch_by_key(manu_id)
+    if not manu:
+        abort(404)
+    if not acc.may_see(email, manu_id):
+        abort(403)
+    error = None
+    if request.method == 'POST':
+        form = request.form
+        try:
+            new_state = wf.perform(
+                email, manu_id, form.get('action'), form.get('shown_state'),
+                referee=form.get('referee') or None,
+                state=form.get('state') or None,
+                verdict=form.get('verdict') or None,
+                report=form.get('report'))
+            flash(f'“{manu.get(TITLE)}”: '
+                  f'{mst.STATE_MAP.get(new_state, new_state)}.')
+            return redirect(url_for('members.manuscripts'))
+        except ValueError as err:
+            error = str(err)
+    manu = mqry.fetch_by_key(manu_id)     # fresh, after any refresh
+    editor = acc.may_see_all(email)
+    actions = wf.actions_for(email, manu_id)
+    needs = {a['needs'] for a in actions}
+    progress = prg.progress(manu)
+    return render_template(
+        'manuscript_actions.html', slug='manuscripts',
+        label=f'Move: {manu.get(TITLE)}', manu=manu, manu_id=manu_id,
+        state=manu.get(STATE), state_label=state_name(manu),
+        days=progress['days'], aging=progress['aging'], actions=actions,
+        stage_names=mst.STATE_MAP,
+        candidates=(wf.referee_candidates(manu_id)
+                    if wf.NEW_REFEREE in needs else []),
+        referees=wf.referees(manu_id) if editor else [],
+        state_choices=wf.state_choices(manu.get(STATE)),
+        verdicts=list(wf.VERDICT_LABELS.items()),
+        history=wf.history(manu_id) if editor else [],
+        error=error), (400 if error else 200)

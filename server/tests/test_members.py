@@ -55,7 +55,8 @@ def client(saved_settings):
                return_value=MANUS), \
          patch('manuscripts.core.query.fetch_by_key',
                side_effect=MANUS.get), \
-         patch('people.query.fetch_by_email', side_effect=PEOPLE.get):
+         patch('people.query.fetch_by_email', side_effect=PEOPLE.get), \
+         patch('manuscripts.core.workflow.actions_for', return_value=[]):
         yield app.test_client()
 
 
@@ -546,3 +547,76 @@ def test_links_follow_forwarded_https(client, logins):
     resp = client.post('/people/password', data={'email': 'au@x.org'},
                        headers={'X-Forwarded-Proto': 'https'})
     assert 'at https://localhost/login' in resp.text
+
+
+# Moving papers through the editorial process.
+ED_ACTIONS = [
+    {'action': 'reject', 'label': 'Reject', 'needs': None,
+     'to': 'rejected', 'confirm': True},
+    {'action': 'assign-referee', 'label': 'Assign a new referee',
+     'needs': 'new_referee', 'to': None, 'confirm': False},
+]
+
+
+@pytest.fixture
+def workflow():
+    with patch('manuscripts.core.workflow.actions_for',
+               side_effect=lambda email, mid:
+               ED_ACTIONS if email == 'ed@x.org' else []), \
+         patch('manuscripts.core.workflow.referee_candidates',
+               return_value=[('re1', 'Ref Eree')]), \
+         patch('manuscripts.core.workflow.referees', return_value=[]), \
+         patch('manuscripts.core.workflow.history', return_value=[]), \
+         patch('manuscripts.core.workflow.perform',
+               return_value='rejected') as perform:
+        yield perform
+
+
+def test_dot_links_to_actions_for_those_who_can_act(client, workflow):
+    log_in(client, 'ed@x.org')
+    assert 'href="/manuscripts/m2/actions"' in \
+        client.get('/manuscripts').text
+    log_in(client, 'au@x.org')
+    assert '/actions"' not in client.get('/manuscripts').text
+
+
+def test_actions_page(client, workflow):
+    log_in(client, 'ed@x.org')
+    page = client.get('/manuscripts/m2/actions').text
+    assert 'value="reject"' in page and 'Assign a new referee' in page
+    assert '<option value="re1">Ref Eree</option>' in page
+    assert 'name="shown_state" value="submitted"' in page
+    assert 'class="danger"' in page        # reject asks for confirmation
+
+
+def test_take_action(client, workflow):
+    log_in(client, 'ed@x.org')
+    resp = client.post('/manuscripts/m2/actions', data={
+        'action': 'reject', 'shown_state': 'submitted'})
+    assert resp.status_code == HTTPStatus.FOUND
+    assert resp.headers['Location'] == '/manuscripts'
+    workflow.assert_called_once_with(
+        'ed@x.org', 'm2', 'reject', 'submitted', referee=None, state=None,
+        verdict=None, report=None)
+    assert 'class="flash"' in client.get('/manuscripts').text
+
+
+def test_refused_action_explained(client, workflow):
+    workflow.side_effect = ValueError('This paper has moved on.')
+    log_in(client, 'ed@x.org')
+    resp = client.post('/manuscripts/m2/actions', data={
+        'action': 'reject', 'shown_state': 'submitted'})
+    assert resp.status_code == HTTPStatus.BAD_REQUEST
+    assert 'moved on' in resp.text
+
+
+def test_actions_page_needs_sight_of_paper(client, workflow):
+    log_in(client, 'au@x.org')
+    assert client.get('/manuscripts/m2/actions').status_code \
+        == HTTPStatus.FORBIDDEN
+    assert client.post('/manuscripts/m2/actions', data={
+        'action': 'reject', 'shown_state': 'submitted'}).status_code \
+        == HTTPStatus.FORBIDDEN
+    workflow.assert_not_called()
+    assert client.get('/manuscripts/zz/actions').status_code \
+        == HTTPStatus.NOT_FOUND

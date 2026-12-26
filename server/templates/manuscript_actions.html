@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% macro action_form(a) %}
+<form class="action" method="post"
+  {% if a.confirm %}onsubmit="return confirm('{{ a.label|e }}: are you sure? This can only be undone by an editor\u2019s forced move.')"{% endif %}>
+  <input type="hidden" name="action" value="{{ a.action }}">
+  <input type="hidden" name="shown_state" value="{{ state }}">
+  {% if a.needs == 'new_referee' %}
+  <label>Referee
+    <select name="referee" required>
+      <option value="">Choose someone…</option>
+      {% for pid, name in candidates %}<option value="{{ pid }}">{{ name }}</option>{% endfor %}
+    </select></label>
+  {% elif a.needs == 'current_referee' %}
+  <label>Referee
+    <select name="referee" required>
+      <option value="">Choose a referee…</option>
+      {% for r in referees %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}
+    </select></label>
+  {% elif a.needs == 'state' %}
+  <label>Move to
+    <select name="state" required>
+      <option value="">Choose a stage…</option>
+      {% for s, l in state_choices %}<option value="{{ s }}">{{ l }}</option>{% endfor %}
+    </select></label>
+  {% elif a.needs == 'review' %}
+  <label>Your verdict
+    <select name="verdict" required>
+      <option value="">Choose…</option>
+      {% for v, l in verdicts %}<option value="{{ v }}">{{ l }}</option>{% endfor %}
+    </select></label>
+  <label>Your report
+    <textarea name="report" rows="8" required></textarea></label>
+  {% endif %}
+  <button type="submit" class="{{ 'danger' if a.confirm else '' }}">{{ a.label }}</button>
+  {% if a.to %}<span class="leads-to">→ {{ stage_names[a.to] }}</span>{% endif %}
+</form>
+{% endmacro %}
+{% block content %}
+<article class="prose">
+<p class="back"><a href="{{ url_for('members.manuscripts') }}">← All manuscripts</a></p>
+<h1>{{ manu.title }}</h1>
+<p class="now">Now: <span class="dot{% if aging %} {{ aging }}{% endif %}"></span>
+  <span><strong>{{ state_label }}</strong>{% if days is not none %}, for {{ days }} day{{ '' if days == 1 else 's' }}{% endif %}</span>
+  · <a href="{{ url_for('members.manuscript', manu_id=manu_id) }}">Read the paper</a></p>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+<h2>What you can do</h2>
+{% if actions %}
+<div class="actions">
+{% for a in actions %}{{ action_form(a) }}{% endfor %}
+</div>
+{% else %}
+<p class="pending">There is nothing for you to do with this paper at this
+  stage.</p>
+{% endif %}
+
+{% if referees %}
+<h2>Referees</h2>
+<ul class="referees">
+{% for r in referees %}
+<li><strong>{{ r.name }}</strong>: {% if r.verdict %}{{ r.verdict }}
+  {% if r.report %}<blockquote>{{ r.report }}</blockquote>{% endif %}
+  {% else %}<span class="pending">no review yet</span>{% endif %}</li>
+{% endfor %}
+</ul>
+{% endif %}
+
+{% if history %}
+<h2>History</h2>
+<table class="history">
+<thead><tr><th>When</th><th>What</th><th>Stage after</th></tr></thead>
+<tbody>
+{% for h in history %}
+<tr><td>{{ h.when[:10] }}</td>
+  <td>{{ h.action }}{% if h.who %}: {{ h.who }}{% endif %}</td>
+  <td>{{ h.state }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% endif %}
+</article>
+{% endblock %}

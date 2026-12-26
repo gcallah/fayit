@@ -359,6 +359,63 @@ button.small:hover { background: var(--navy); color: #fff; }
 }
 .account-facts dt { font-weight: 600; color: var(--ink-soft); }
 .account-facts dd { margin: 0; }
+.flash {
+    background: #e9f6ec;
+    border-left: 4px solid var(--age-green);
+    padding: 0.6rem 1rem;
+    font: 600 0.95rem var(--sans);
+    margin-top: 0;
+}
+.dot-link { display: inline-block; border-radius: 50%; line-height: 0; }
+.dot-link .dot { cursor: pointer; transition: transform 0.1s; }
+.dot-link:hover .dot, .dot-link:focus .dot {
+    transform: scale(1.3);
+    box-shadow: 0 0 0 3px rgba(23, 71, 166, 0.25);
+}
+.now { font: 0.95rem var(--sans); display: flex; align-items: center;
+       gap: 0.45rem; flex-wrap: wrap; }
+.actions { display: grid; gap: 0.75rem; }
+form.action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.6rem 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--paper);
+}
+form.action label { display: grid; gap: 0.2rem; flex: 1 1 14rem;
+    font: 600 0.8rem var(--sans); color: var(--ink-soft); }
+form.action select, form.action textarea {
+    font: 0.95rem var(--sans);
+    padding: 0.4rem 0.5rem;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    color: var(--ink);
+}
+form.action textarea { font-family: var(--serif); flex-basis: 100%; }
+form.action label:has(textarea) { flex-basis: 100%; }
+form.action button {
+    font: 600 0.85rem var(--sans);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 0.55rem 1.2rem;
+    border: 0;
+    border-radius: 6px;
+    background: var(--navy);
+    color: #fff;
+    cursor: pointer;
+}
+form.action button:hover { background: var(--royal); }
+form.action button.danger { background: #fff; color: var(--red);
+    border: 2px solid var(--red); }
+form.action button.danger:hover { background: var(--red); color: #fff; }
+.leads-to { font: 0.85rem var(--sans); color: var(--ink-soft);
+    align-self: center; }
+.referees blockquote { margin: 0.3rem 0 0.6rem; font-size: 0.95rem; }
+.prose table.history { width: 100%; font: 0.85rem var(--sans); }
+.prose .history td:last-child { color: var(--ink); font-weight: 400; }
 .title-row {
     display: flex;
     align-items: center;
