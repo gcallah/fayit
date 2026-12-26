@@ -7,9 +7,10 @@ by the journal package (manuscripts.core.access, settings.query); this
 module only handles the login session and renders what that allows.
 """
 from functools import wraps
+from urllib.parse import quote, urlencode
 
-from flask import (Blueprint, abort, redirect, render_template, request,
-                   session, url_for)
+from flask import (Blueprint, abort, make_response, redirect,
+                   render_template, request, session, url_for)
 
 import backendcore.users.login as lgn
 
@@ -18,6 +19,7 @@ import manuscripts.core.progress as prg
 import manuscripts.core.query as mqry
 import manuscripts.core.states as mst
 from manuscripts.core.fields import ABSTRACT, AUTHORS, STATE, TEXT, TITLE
+import people.accounts as acct
 import people.admin as padm
 import people.query as pqry
 import people.roles as rls
@@ -69,6 +71,9 @@ def member_context():
         and sqry.may_change(current_email()),
         'can_list_people': bool(current_email())
         and padm.may_list_people(current_email()),
+        'can_issue_passwords': bool(current_email())
+        and acct.may_issue(current_email()),
+        'has_login': acct.has_login,
         'can_edit_pages': bool(current_email())
         and tadm.may_edit(current_email()),
         'member_name': (person or {}).get(NAME) or current_email(),
@@ -93,6 +98,8 @@ def login():
         if email and password and lgn.login(email, password):
             session.clear()
             session[SESSION_EMAIL] = email
+            if acct.must_change(email):
+                return redirect(url_for('members.account'))
             return redirect(safe_next(request.args.get('next')))
         error = 'That email and password do not match an account.'
     return render_template('login.html', slug='login', label='Log in',
@@ -233,3 +240,65 @@ def edit_page(slug):
     return render_template('edit_page.html', slug=slug,
                            label=f'Edit {label}', page_label=label,
                            body=body, error=error), (400 if error else 200)
+
+
+@members.route('/account', methods=['GET', 'POST'])
+@login_required
+def account():
+    """Your own details, and changing your password."""
+    email = current_email()
+    error = done = None
+    if request.method == 'POST':
+        try:
+            acct.change_password(email, request.form.get('current'),
+                                 request.form.get('new'),
+                                 request.form.get('again'))
+            done = 'Your password has been changed.'
+        except ValueError as err:
+            error = str(err)
+    person = current_person() or {}
+    return render_template('account.html', slug='account', label='Account',
+                           email=email, name=person.get(NAME),
+                           roles=[rls.get_descr(r) or r
+                                  for r in person.get(rls.ROLES) or []],
+                           must_change=acct.must_change(email),
+                           min_length=acct.MIN_LENGTH,
+                           error=error, done=done), (400 if error else 200)
+
+
+@members.route('/people/password', methods=['POST'])
+@login_required
+def issue_password():
+    """Make someone a temporary password and show it, once, to the editor."""
+    if not acct.may_issue(current_email()):
+        abort(403)
+    email = (request.form.get('email') or '').strip().lower()
+    person = pqry.fetch_by_email(email)
+    if not person:
+        abort(404)
+    had_login = acct.has_login(email)
+    password = acct.issue(email)
+    login_url = url_for('members.login', _external=True)
+    name = person.get(NAME) or email
+    resp = make_response(render_template(
+        'password_issued.html', slug='people', label='New password',
+        name=name, email=email, password=password, had_login=had_login,
+        login_url=login_url, mail_link=mail_link(name, email, password,
+                                                 login_url)))
+    resp.headers['Cache-Control'] = 'no-store'
+    return resp
+
+
+def mail_link(name, email, password, login_url) -> str:
+    """A mailto: link with a ready-made message giving the password."""
+    first = name.split()[0] if name else ''
+    body = (f'Dear {first},\n\n'
+            f'You now have a login for the Fayit Insights website.\n\n'
+            f'  Log in at: {login_url}\n'
+            f'  Email: {email}\n'
+            f'  Temporary password: {password}\n\n'
+            'When you first log in, you will be asked to choose your own '
+            'password on your Account page.\n')
+    return 'mailto:' + quote(email) + '?' + urlencode(
+        {'subject': 'Your Fayit Insights login', 'body': body},
+        quote_via=quote)

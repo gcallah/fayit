@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="prose narrow">
+<h1>Your account</h1>
+{% if must_change %}
+<p class="callout-note" role="status">You are using a temporary password.
+  Please choose your own below.</p>
+{% endif %}
+<dl class="account-facts">
+  <dt>Name</dt><dd>{{ name or '—' }}</dd>
+  <dt>Email</dt><dd>{{ email }}</dd>
+  <dt>Roles</dt><dd>{{ roles|join(', ') if roles else '—' }}</dd>
+</dl>
+<h2>Change your password</h2>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if done %}<p class="saved" role="status">{{ done }}</p>{% endif %}
+<form class="login" method="post">
+  <label for="current">Current password</label>
+  <input id="current" name="current" type="password"
+         autocomplete="current-password" required>
+  <label for="new">New password <span class="hint">(at least {{ min_length }} characters; a few words you'll remember work well)</span></label>
+  <input id="new" name="new" type="password" autocomplete="new-password"
+         minlength="{{ min_length }}" required>
+  <label for="again">New password again</label>
+  <input id="again" name="again" type="password" autocomplete="new-password"
+         minlength="{{ min_length }}" required>
+  <button type="submit">Change password</button>
+</form>
+</article>
+{% endblock %}

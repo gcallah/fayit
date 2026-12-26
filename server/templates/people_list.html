@@ -16,12 +16,21 @@
 {% if people %}
 <div class="pipeline-scroll">
 <table class="people-list">
-<thead><tr><th>Name</th><th>Email</th><th>Affiliation</th><th>Roles</th></tr></thead>
+<thead><tr><th>Name</th><th>Email</th><th>Affiliation</th><th>Roles</th><th>Login</th></tr></thead>
 <tbody>
 {% for p in people %}
 <tr><td>{{ p.name }}</td>
   <td>{% if p.email %}<a href="mailto:{{ p.email }}">{{ p.email }}</a>{% endif %}</td>
-  <td>{{ p.affiliation }}</td><td>{{ p.role_names|join(', ') }}</td></tr>
+  <td>{{ p.affiliation }}</td><td>{{ p.role_names|join(', ') }}</td>
+  <td class="login-cell">{% set has = p.email and has_login(p.email) %}
+    {% if has %}<span class="has-login">Yes</span>{% endif %}
+    {% if can_issue_passwords and p.email %}
+    <form method="post" action="{{ url_for('members.issue_password') }}"
+      {% if has %}onsubmit="return confirm('Give {{ p.name|e }} a new password? Their current one will stop working.')"{% endif %}>
+      <input type="hidden" name="email" value="{{ p.email }}">
+      <button type="submit" class="small">{% if has %}New password{% else %}Create login{% endif %}</button>
+    </form>
+    {% endif %}</td></tr>
 {% endfor %}
 </tbody>
 </table>

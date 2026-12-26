@@ -321,6 +321,44 @@ form.edit-page .actions a { font: 0.9rem var(--sans); }
 }
 .button-link:hover { background: var(--royal); }
 .note { font: 0.9rem var(--sans); color: var(--ink-soft); }
+.login-cell { white-space: nowrap; }
+.login-cell form { display: inline; margin-left: 0.4rem; }
+.login-cell .has-login { color: var(--age-green-rim); font-weight: 600; }
+button.small {
+    font: 600 0.72rem var(--sans);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.6rem;
+    border: 1px solid var(--navy);
+    border-radius: 5px;
+    background: #fff;
+    color: var(--navy);
+    cursor: pointer;
+}
+button.small:hover { background: var(--navy); color: #fff; }
+.temp-password code {
+    display: inline-block;
+    font-size: 1.4rem;
+    padding: 0.4rem 1rem;
+    background: var(--cream);
+    border: 2px dashed var(--gold);
+    border-radius: 6px;
+    user-select: all;
+}
+.callout-note {
+    background: var(--cream);
+    border-left: 4px solid var(--gold);
+    padding: 0.6rem 1rem;
+    font: 600 0.95rem var(--sans);
+}
+.account-facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.3rem 1.2rem;
+    font: 0.95rem var(--sans);
+}
+.account-facts dt { font-weight: 600; color: var(--ink-soft); }
+.account-facts dd { margin: 0; }
 .title-row {
     display: flex;
     align-items: center;

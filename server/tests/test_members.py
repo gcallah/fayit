@@ -458,3 +458,91 @@ def test_people_list(client):
     assert 'role=ED' not in page        # no one holds it
     assert 'href="/people/add"' in page
     assert 'Zed Zulu' in reffing and 'Ada Obi' not in reffing
+
+
+# Temporary passwords and the Account page.
+@pytest.fixture
+def logins():
+    """Who has a login, without touching the user database."""
+    have = {'ed@x.org'}
+    with patch('people.accounts.has_login',
+               side_effect=lambda e: e in have), \
+         patch('people.accounts.issue',
+               return_value='maple-river-stone-47') as issue:
+        yield have, issue
+
+
+def test_people_list_shows_login_buttons(client, logins):
+    log_in(client, 'ed@x.org')
+    with patch('people.query.fetch_dict', return_value={
+            'a': ED_P, 'b': AU_P}):
+        page = client.get('/people').text
+    assert 'New password' in page and 'Create login' in page
+
+
+def test_issue_password(client, logins):
+    _, issue = logins
+    log_in(client, 'ed@x.org')
+    resp = client.post('/people/password', data={'email': 'AU@x.org '})
+    assert resp.status_code == HTTPStatus.OK
+    assert resp.headers['Cache-Control'] == 'no-store'
+    assert 'maple-river-stone-47' in resp.text
+    assert 'Login created for Au Thor' in resp.text
+    issue.assert_called_once_with('au@x.org')
+    link = re.search(r'href="(mailto:[^"]+)"', resp.text).group(1)
+    assert link.startswith('mailto:au%40x.org?subject=Your%20Fayit')
+    assert 'maple-river-stone-47' in link and 'Dear%20Au' in link
+
+
+def test_only_editors_issue_passwords(client, logins):
+    _, issue = logins
+    log_in(client, 'au@x.org')
+    assert client.post('/people/password', data={'email': 're@x.org'}) \
+        .status_code == HTTPStatus.FORBIDDEN
+    log_in(client, 'ed@x.org')
+    assert client.post('/people/password', data={'email': 'zz@x.org'}) \
+        .status_code == HTTPStatus.NOT_FOUND
+    issue.assert_not_called()
+
+
+def test_temporary_password_sends_you_to_account(client):
+    with patch('people.accounts.must_change', return_value=True):
+        resp = log_in(client, 'au@x.org')
+        assert resp.headers['Location'] == '/account'
+        page = client.get('/account').text
+    assert 'temporary password' in page and 'Au Thor' in page
+
+
+def test_account_needs_login(client):
+    assert client.get('/account').status_code == HTTPStatus.FOUND
+
+
+def test_change_password(client):
+    log_in(client, 'au@x.org')
+    assert 'href="/account"' in client.get('/').text
+    with patch('people.accounts.change_password') as change, \
+         patch('people.accounts.must_change', return_value=False):
+        resp = client.post('/account', data={
+            'current': 'old', 'new': 'new words here',
+            'again': 'new words here'})
+    assert 'has been changed' in resp.text
+    change.assert_called_once_with('au@x.org', 'old', 'new words here',
+                                   'new words here')
+
+
+def test_bad_password_change(client):
+    log_in(client, 'au@x.org')
+    with patch('people.accounts.change_password',
+               side_effect=ValueError("The new passwords don't match.")), \
+         patch('people.accounts.must_change', return_value=False):
+        resp = client.post('/account', data={'current': 'x', 'new': 'y',
+                                             'again': 'z'})
+    assert resp.status_code == HTTPStatus.BAD_REQUEST
+    assert 'match' in resp.text
+
+
+def test_links_follow_forwarded_https(client, logins):
+    log_in(client, 'ed@x.org')
+    resp = client.post('/people/password', data={'email': 'au@x.org'},
+                       headers={'X-Forwarded-Proto': 'https'})
+    assert 'at https://localhost/login' in resp.text

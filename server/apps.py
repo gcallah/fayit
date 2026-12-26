@@ -13,6 +13,7 @@ modules by their top-level names (journal_api, manuscripts...).
 from flask import Flask
 from flask_cors import CORS
 from flask_restx import Api
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from journal_api.journal import api as journal
 
@@ -64,6 +65,9 @@ def add_site(app):
     app.secret_key = config.secret_key()
     app.config['SESSION_COOKIE_HTTPONLY'] = True
     app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+    # PythonAnywhere serves us behind a proxy that says the request came
+    # over https; trust it, so links we write out (e.g. in emails) match.
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
     app.register_blueprint(site)
     app.register_blueprint(members)
     app.register_blueprint(submit)

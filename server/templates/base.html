@@ -28,6 +28,7 @@
   {% if can_change_settings %}
   <a href="{{ url_for('members.settings') }}"{% if slug == 'settings' %} aria-current="page"{% endif %}>Settings</a>
   {% endif %}
+  <a href="{{ url_for('members.account') }}"{% if slug == 'account' %} aria-current="page"{% endif %}>Account</a>
   <form class="logout" method="post" action="{{ url_for('members.logout') }}">
     <button type="submit" title="Logged in as {{ member_name }}">Log out</button>
   </form>
